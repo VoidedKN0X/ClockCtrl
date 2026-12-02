@@ -1,5 +1,6 @@
 package com.vknxworks.clockctrl.alarm
 
+import com.vknxworks.clockctrl.ui.theme.pulseBackground
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowInsets
@@ -165,7 +166,7 @@ private fun SunriseScreen(alarmId: Int, startAt: Long, ringAt: Long, now: Long) 
     if (solving && challenge > 0) {
         BackHandler { solving = false }
         Column(
-            Modifier.fillMaxSize().background(CtrlColors.Background).statusBarsPadding().navigationBarsPadding()
+            Modifier.fillMaxSize().pulseBackground().statusBarsPadding().navigationBarsPadding()
                 .verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

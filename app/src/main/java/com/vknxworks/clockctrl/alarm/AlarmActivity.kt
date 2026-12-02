@@ -1,5 +1,6 @@
 package com.vknxworks.clockctrl.alarm
 
+import com.vknxworks.clockctrl.ui.theme.pulseBackground
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -78,7 +79,7 @@ class AlarmActivity : ComponentActivity() {
         setContent {
             val dark = isSystemInDarkTheme()
             DisposableEffect(dark) {
-                val bars = if (dark) SystemBarStyle.dark(DARK_BAR) else SystemBarStyle.light(LIGHT_BAR, DARK_BAR)
+                val bars = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
                 onDispose { }
             }
@@ -91,7 +92,7 @@ class AlarmActivity : ComponentActivity() {
                 }
             }
             ClockCtrlTheme(dark) {
-                ringing?.let { AlarmScreen(it) } ?: Box(Modifier.fillMaxSize().background(CtrlColors.Background))
+                ringing?.let { AlarmScreen(it) } ?: Box(Modifier.fillMaxSize().pulseBackground())
             }
         }
     }
@@ -124,7 +125,7 @@ private fun AlarmScreen(r: Ringing) {
         return
     }
     Column(
-        Modifier.fillMaxSize().background(CtrlColors.Background).statusBarsPadding().navigationBarsPadding().padding(horizontal = Gutter, vertical = 24.dp),
+        Modifier.fillMaxSize().pulseBackground().statusBarsPadding().navigationBarsPadding().padding(horizontal = Gutter, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.weight(1f))
@@ -179,7 +180,7 @@ private fun ChallengeScreen(r: Ringing, now: Long, onBack: () -> Unit) {
     val context = LocalContext.current
     androidx.activity.compose.BackHandler(onBack = onBack)
     Column(
-        Modifier.fillMaxSize().background(CtrlColors.Background).statusBarsPadding().navigationBarsPadding()
+        Modifier.fillMaxSize().pulseBackground().statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
