@@ -113,7 +113,6 @@ private fun AlarmCard(a: Alarm, firstDay: java.time.DayOfWeek, now: Long, onClic
     val fg = if (on) CtrlColors.Text else CtrlColors.Muted
     Column(
         Modifier.fillMaxWidth().clip(CtrlShapes.Card)
-            .background(CtrlColors.Surface)
             .border(1.dp, if (on) CtrlColors.ControlOutline else CtrlColors.Outline, CtrlShapes.Card)
             .clickable(onClick = onClick)
             .padding(16.dp),

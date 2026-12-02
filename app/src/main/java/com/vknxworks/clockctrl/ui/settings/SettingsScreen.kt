@@ -1,5 +1,6 @@
 package com.vknxworks.clockctrl.ui.settings
 
+import com.vknxworks.clockctrl.ui.theme.PulseAccent
 import android.content.Intent
 import android.provider.Settings
 import android.widget.Toast
@@ -191,6 +192,14 @@ private fun PrivacyAndSecurityGroup(settings: AppSettings) {
     val c = context.container
     val bioAvailable = remember { AppLock.biometricAvailable(context) }
     val lockOn = c.vault.enabled
+    Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+        GroupSwitch(
+            androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
+            androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
+            checked = PulseAccent.enabled,
+            onChange = { PulseAccent.set(it) },
+        )
+    }
     Group(stringResource(R.string.group_privacy), footer = stringResource(R.string.app_lock_footer)) {
         GroupSwitch(
             stringResource(R.string.app_lock),

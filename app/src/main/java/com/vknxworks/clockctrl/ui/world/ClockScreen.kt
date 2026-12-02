@@ -102,19 +102,19 @@ fun ClockScreen() {
             ) {
                 val (time, ampm) = clockParts(context, local.hour, local.minute)
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(time, style = CtrlType.Hero, color = CtrlColors.OnAccent)
-                    if (settings.showSeconds) Text(":%02d".format(local.second), style = CtrlType.Readout, color = CtrlColors.OnAccent, modifier = Modifier.padding(bottom = 8.dp))
+                    Text(time, style = CtrlType.Hero, color = CtrlColors.Text)
+                    if (settings.showSeconds) Text(":%02d".format(local.second), style = CtrlType.Readout, color = CtrlColors.Text, modifier = Modifier.padding(bottom = 8.dp))
                     if (ampm != null) {
                         Spacer(Modifier.width(8.dp))
-                        Text(ampm, style = CtrlType.LabelStrong.copy(fontSize = 16.sp), color = CtrlColors.OnAccent, modifier = Modifier.padding(bottom = 12.dp))
+                        Text(ampm, style = CtrlType.LabelStrong.copy(fontSize = 16.sp), color = CtrlColors.Text, modifier = Modifier.padding(bottom = 12.dp))
                     }
                 }
-                Text(local.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())), style = MaterialTheme.typography.titleMedium, color = CtrlColors.OnAccent)
+                Text(local.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())), style = MaterialTheme.typography.titleMedium, color = CtrlColors.Text)
                 next?.let { (_, at) ->
                     val (t, ap) = clockParts(context, at.hour, at.minute)
                     Text(
                         stringResource(R.string.next_alarm_at, at.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), t + (ap?.let { " $it" } ?: "")),
-                        style = CtrlType.Data, color = CtrlColors.OnAccent,
+                        style = CtrlType.Data, color = CtrlColors.Text,
                     )
                 }
             }

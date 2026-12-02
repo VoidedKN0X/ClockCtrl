@@ -230,4 +230,7 @@
     <string name="backup_restore_failed">Couldn\'t import the settings</string>
     <string name="backup_not_valid">This isn\'t a ClockCtrl file of that kind, or it\'s damaged.</string>
     <string name="backup_too_new">This file is from a newer ClockCtrl. Update ClockCtrl first.</string>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>
