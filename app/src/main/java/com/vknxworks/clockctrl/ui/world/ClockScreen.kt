@@ -1,5 +1,6 @@
 package com.vknxworks.clockctrl.ui.world
 
+import com.vknxworks.clockctrl.ui.theme.PulseRingHero
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -95,29 +96,20 @@ fun ClockScreen() {
             )
         }
         item {
-            CtrlHeroCard(
+            // Pulse: the time here inside one glowing ring that fills as the hour goes by (or the minute, with seconds on).
+            val (time, ampm) = clockParts(context, local.hour, local.minute)
+            PulseRingHero(
+                value = time + if (settings.showSeconds) ":%02d".format(local.second) else "",
+                unit = ampm?.let { " $it" },
                 label = cityName(ZoneId.systemDefault().id),
-                meta = local.format(DateTimeFormatter.ofPattern("zzz", Locale.getDefault())),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp),
-            ) {
-                val (time, ampm) = clockParts(context, local.hour, local.minute)
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(time, style = CtrlType.Hero, color = CtrlColors.Text)
-                    if (settings.showSeconds) Text(":%02d".format(local.second), style = CtrlType.Readout, color = CtrlColors.Text, modifier = Modifier.padding(bottom = 8.dp))
-                    if (ampm != null) {
-                        Spacer(Modifier.width(8.dp))
-                        Text(ampm, style = CtrlType.LabelStrong.copy(fontSize = 16.sp), color = CtrlColors.Text, modifier = Modifier.padding(bottom = 12.dp))
-                    }
-                }
-                Text(local.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())), style = MaterialTheme.typography.titleMedium, color = CtrlColors.Text)
-                next?.let { (_, at) ->
+                fraction = if (settings.showSeconds) local.second / 60f else local.minute / 60f,
+                line = local.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())),
+                sub = next?.let { (_, at) ->
                     val (t, ap) = clockParts(context, at.hour, at.minute)
-                    Text(
-                        stringResource(R.string.next_alarm_at, at.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), t + (ap?.let { " $it" } ?: "")),
-                        style = CtrlType.Data, color = CtrlColors.Text,
-                    )
-                }
-            }
+                    stringResource(R.string.next_alarm_at, at.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), t + (ap?.let { " $it" } ?: ""))
+                },
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
         }
         if (data.cities.isEmpty()) {
             item {
