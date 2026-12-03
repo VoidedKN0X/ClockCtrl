@@ -1,4 +1,5 @@
 package com.vknxworks.clockctrl.ui.nav
+import com.vknxworks.clockctrl.ui.theme.islandSource
 
 import com.vknxworks.clockctrl.ui.theme.pulseBackground
 import com.vknxworks.clockctrl.ui.theme.PulseStatusBar
@@ -200,7 +201,7 @@ private fun PhoneLayout(navController: NavHostController, showTabs: Boolean, sel
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = AlarmsRoute) {
+    NavHost(navController, startDestination = AlarmsRoute, modifier = Modifier.islandSource()) {
         composable<AlarmsRoute> { AlarmsScreen() }
         composable<ClockRoute> { ClockScreen() }
         composable<TimersRoute> { TimerScreen() }
