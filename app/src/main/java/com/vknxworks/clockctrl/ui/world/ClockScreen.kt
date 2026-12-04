@@ -101,7 +101,8 @@ fun ClockScreen() {
             PulseRingHero(
                 value = time + if (settings.showSeconds) ":%02d".format(local.second) else "",
                 unit = ampm?.let { " $it" },
-                label = cityName(ZoneId.systemDefault().id),
+                // Easter egg: at 13:37 the clock admits it's leet.
+                label = if (local.hour == 13 && local.minute == 37) stringResource(R.string.egg_leet) else cityName(ZoneId.systemDefault().id),
                 fraction = if (settings.showSeconds) local.second / 60f else local.minute / 60f,
                 line = local.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())),
                 sub = next?.let { (_, at) ->

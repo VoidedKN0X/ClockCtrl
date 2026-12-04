@@ -1,4 +1,7 @@
 package com.vknxworks.clockctrl.ui.timer
+import androidx.compose.runtime.LaunchedEffect
+import com.vknxworks.clockctrl.ui.theme.EggKind
+import com.vknxworks.clockctrl.ui.theme.rememberEgg
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -72,6 +75,12 @@ fun StopwatchScreen() {
     val context = LocalContext.current
     val data by ClockStore.data.collectAsStateWithLifecycle()
     val sw = data.stopwatch
+    // Easter egg: stopping the stopwatch at exactly 10.00 seconds.
+    val egg = rememberEgg()
+    val perfect = stringResource(R.string.egg_ten)
+    LaunchedEffect(sw.running, sw.accumulatedMs) {
+        if (!sw.running && sw.accumulatedMs / 10 == 1000L) egg.fire(perfect, EggKind.Gold)
+    }
     val laps = sw.laps
     // Each lap's own time: the split minus the one before it. Worked out when a lap is added, not on every tick.
     val lapTimes = remember(laps) { laps.mapIndexed { i, total -> total - (if (i == 0) 0L else laps[i - 1]) } }
