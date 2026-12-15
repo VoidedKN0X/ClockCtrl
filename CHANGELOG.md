@@ -4,6 +4,21 @@ What changed in each ClockCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.12.2 (2026-12-15)
+
+Checked on a phone with a debug build before this release was published: alarms (set, scheduled, deleted), timers and their notification, the stopwatch with laps, the world clock, rapid Back, the app being closed by Android in the background, large text and display size, landscape, light theme and every language.
+
+### Fixed
+- **Back tapped twice quickly** (on Settings or the profile page) no longer closes the main screen too: it used to leave an empty screen with only the tab bar until you switched tabs.
+- **Switch explanations in Settings are never cut short.** With larger text or a longer translation (for example the app lock's explanation in French) they ended in "…" after three lines; they now show in full.
+
+### Changed
+- **Large text and display size:** the tab bar keeps every tab at full size and shows the selected tab's name only when it fits whole, and the "No alarms" message scrolls instead of being cut off when it doesn't fit above the tab bar.
+- **Landscape:** screens keep clear of side navigation buttons and the camera cutout on phones that have them at the side.
+
+### Documentation
+- README: screenshots.
+
 ## v0.12.1 (2026-12-15)
 
 The new position of the tab bar was checked on a phone with a debug build before this release was published; the rest is built and checked by CI.

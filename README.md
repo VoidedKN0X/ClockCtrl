@@ -27,6 +27,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **English, Dutch, French and German**, following your phone's language
 - **Ctrl / Pulse look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, high contrast, one accent colour per app (or your wallpaper's), your phone's own font and JetBrains Mono; landscape, tablet and foldable layouts
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-alarms.png" alt="Alarms" width="200">
+<img src=".github/assets/screenshots/2-edit-alarm.png" alt="Editing an alarm" width="200">
+<img src=".github/assets/screenshots/3-timers.png" alt="Two timers running" width="200">
+<img src=".github/assets/screenshots/4-stopwatch.png" alt="Stopwatch with laps" width="200">
+</p>
+
 ## Requirements
 
 - Android 15 or newer, on a 64-bit ARM phone (nearly every phone from the last several years)
