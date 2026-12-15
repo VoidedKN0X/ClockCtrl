@@ -89,7 +89,6 @@ fun AlarmsScreen() {
         if (data.alarms.isEmpty()) {
             MessageView(
                 Icons.Outlined.AlarmAdd, stringResource(R.string.no_alarms), stringResource(R.string.no_alarms_body),
-                modifier = Modifier.bottomClearance(),
                 actionLabel = stringResource(R.string.add_alarm), onAction = { nav.navigate(AlarmEditRoute()) },
             )
         } else {
