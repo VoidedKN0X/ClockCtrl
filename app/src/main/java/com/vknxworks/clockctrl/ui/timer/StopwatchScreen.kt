@@ -1,5 +1,6 @@
 package com.vknxworks.clockctrl.ui.timer
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.clockctrl.ui.theme.EggKind
 import com.vknxworks.clockctrl.ui.theme.rememberEgg
 
@@ -168,7 +169,7 @@ fun StopwatchScreen() {
 private fun StopwatchReadout(sw: Stopwatch) {
     val now = rememberNow(if (sw.running) 40L else 1000L)
     val elapsed = sw.elapsed(now)
-    Text(formatMs(elapsed, hundredths = true), style = CtrlType.Hero.copy(fontSize = if (elapsed >= 3_600_000L) 48.sp else 64.sp), color = CtrlColors.Text, maxLines = 1)
+    Text(formatMs(elapsed, hundredths = true), style = CtrlType.Hero.copy(fontSize = if (elapsed >= 3_600_000L) 48.sp else 64.sp), color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = (CtrlType.Hero.copy(fontSize = if (elapsed >= 3_600_000L) 48.sp else 64.sp)).fontSize * 0.6f, maxFontSize = (CtrlType.Hero.copy(fontSize = if (elapsed >= 3_600_000L) 48.sp else 64.sp)).fontSize, stepSize = 1.sp))
     if (sw.running && sw.laps.isNotEmpty()) {
         Text(stringResource(R.string.lap_n, sw.laps.size + 1) + " · " + formatMs(elapsed - sw.laps.last(), hundredths = true), style = CtrlType.Data, color = CtrlColors.Muted)
     }
