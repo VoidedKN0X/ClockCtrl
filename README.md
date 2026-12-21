@@ -10,6 +10,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/ClockCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://voidedkn0x.github.io/CtrlF-Droid/"><img src=".github/assets/badge_ctrlf-droid.png" alt="Get it from our F-Droid repo" height="80"></a>
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-alarms.png" alt="Alarms" width="200">
+<img src=".github/assets/screenshots/2-edit-alarm.png" alt="Editing an alarm" width="200">
+<img src=".github/assets/screenshots/3-timers.png" alt="Two timers running" width="200">
+<img src=".github/assets/screenshots/4-stopwatch.png" alt="Stopwatch with laps" width="200">
+</p>
+
 ## Features
 
 - **Works fully offline.** ClockCtrl doesn't have the internet permission and never goes online. Alarms, timers and cities are stored only on this phone
@@ -26,15 +35,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **App lock** with its own PIN and optional fingerprint unlock (ringing alarms and timers can always be stopped), and **Hide in screenshots** / **Hide in recent apps** (both off until you turn them on)
 - **English, Dutch, French and German**, following your phone's language
 - **Ctrl / Pulse look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, high contrast, one accent colour per app (or your wallpaper's), your phone's own font and JetBrains Mono; landscape, tablet and foldable layouts
-
-## Screenshots
-
-<p>
-<img src=".github/assets/screenshots/1-alarms.png" alt="Alarms" width="200">
-<img src=".github/assets/screenshots/2-edit-alarm.png" alt="Editing an alarm" width="200">
-<img src=".github/assets/screenshots/3-timers.png" alt="Two timers running" width="200">
-<img src=".github/assets/screenshots/4-stopwatch.png" alt="Stopwatch with laps" width="200">
-</p>
 
 ## Requirements
 
@@ -56,16 +56,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X/ClockCtrl` in Obtainium by hand.
 
 **Use it as your clock app:** Android has no "default clock" setting; ClockCtrl handles "Set alarm" and "Set timer" from other apps, and the alarm icon in the status bar opens it. If another clock app is installed, Android may ask which app to use the first time. Turn off alarms in your old clock app so they don't ring twice. ClockCtrl works as a normal app on any Android 15+ ROM; it doesn't need to be built into the system.
-
-## Getting started
-
-- **Alarms:** tap + to add an alarm, pick the time and days, and save. The switch turns an alarm on and off; tap it to change or delete it.
-- **Clock:** tap + to add a city; the bin removes it.
-- **Timer:** type a time (it fills in from the right, like a microwave) or tap a preset, then Start. Tap + to add another timer.
-- **Stopwatch:** Start, Lap while it runs, Pause, then Reset.
-- If ClockCtrl shows a warning at the top of Alarms, tap it: alarms need notifications, full screen notifications and exact alarms to ring on time.
-
-Settings and About are behind your profile picture at the top right of every tab.
 
 ## Is it safe to install?
 
@@ -102,6 +92,16 @@ Other apps and assistants can set alarms and timers in ClockCtrl ("Set alarm", "
 
 See [Privacy](#privacy) for what happens to your data.
 
+## Getting started
+
+- **Alarms:** tap + to add an alarm, pick the time and days, and save. The switch turns an alarm on and off; tap it to change or delete it.
+- **Clock:** tap + to add a city; the bin removes it.
+- **Timer:** type a time (it fills in from the right, like a microwave) or tap a preset, then Start. Tap + to add another timer.
+- **Stopwatch:** Start, Lap while it runs, Pause, then Reset.
+- If ClockCtrl shows a warning at the top of Alarms, tap it: alarms need notifications, full screen notifications and exact alarms to ring on time.
+
+Settings and About are behind your profile picture at the top right of every tab.
+
 ## App lock
 
 Turn it on under **Settings > Privacy and security > App lock** (tap your profile picture at the top right, then **Settings**). It's off until you turn it on.
@@ -124,6 +124,10 @@ Turn it on under **Settings > Privacy and security > App lock** (tap your profil
 - World clock times come from the time zones built into Android; no city list is downloaded.
 - ClockCtrl is left out of Android's cloud backup and its phone-to-phone transfer.
 - The Support, Report a bug, Source code and Licence links on the You page open in your browser, only when you tap them.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/ClockCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## How ClockCtrl is made
 
