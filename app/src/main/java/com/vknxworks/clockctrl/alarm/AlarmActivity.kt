@@ -13,6 +13,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -124,19 +130,18 @@ private fun AlarmScreen(r: Ringing) {
         ChallengeScreen(r, now, onBack = { solving = false })
         return
     }
-    Column(
-        Modifier.fillMaxSize().pulseBackground().statusBarsPadding().navigationBarsPadding().padding(horizontal = Gutter, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(Modifier.weight(1f))
-        Box(Modifier.size(84.dp).clip(CtrlShapes.Hero).background(CtrlColors.Accent), contentAlignment = Alignment.Center) {
-            Icon(if (r.isTimer) Icons.Outlined.Timer else Icons.Outlined.Alarm, null, Modifier.size(40.dp), tint = CtrlColors.OnAccent)
+    val face: @Composable (Boolean) -> Unit = { roomy ->
+        if (roomy) {
+            Box(Modifier.size(84.dp).clip(CtrlShapes.Hero).background(CtrlColors.Accent), contentAlignment = Alignment.Center) {
+                Icon(if (r.isTimer) Icons.Outlined.Timer else Icons.Outlined.Alarm, null, Modifier.size(40.dp), tint = CtrlColors.OnAccent)
+            }
+            Spacer(Modifier.height(24.dp))
         }
-        Spacer(Modifier.height(24.dp))
         Text(
             android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now)),
             style = CtrlType.Hero.copy(fontSize = 84.sp),
             color = CtrlColors.Text,
+            textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         Text(
@@ -146,22 +151,24 @@ private fun AlarmScreen(r: Ringing) {
         )
         if (r.isTimer) {
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.timer_done_since, formatMs(now - r.startedAt)), style = CtrlType.Data, color = CtrlColors.Muted)
+            Text(stringResource(R.string.timer_done_since, formatMs(now - r.startedAt)), style = CtrlType.Data, color = CtrlColors.Muted, textAlign = TextAlign.Center)
         }
-        Spacer(Modifier.weight(1.4f))
-        Row(Modifier.fillMaxWidth().widthIn(max = 480.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    }
+    val buttons: @Composable () -> Unit = {
+        Row(Modifier.fillMaxWidth().widthIn(max = 480.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            val each = Modifier.weight(1f).fillMaxHeight()
             if (r.isTimer) {
-                Big(Icons.Outlined.Timer, stringResource(R.string.plus_minute), CtrlColors.Surface, CtrlColors.Text, Modifier.weight(1f)) {
+                Big(Icons.Outlined.Timer, stringResource(R.string.plus_minute), CtrlColors.Surface, CtrlColors.Text, each) {
                     Timers.addMinute(context, r.id)
                 }
-                Big(Icons.Outlined.TimerOff, stringResource(R.string.stop), CtrlColors.Accent, CtrlColors.OnAccent, Modifier.weight(1f)) {
+                Big(Icons.Outlined.TimerOff, stringResource(R.string.stop), CtrlColors.Accent, CtrlColors.OnAccent, each) {
                     RingService.send(context, RingService.ACTION_STOP_TIMER, r.id)
                 }
             } else {
-                Big(Icons.Outlined.Snooze, stringResource(R.string.snooze), CtrlColors.Surface, CtrlColors.Text, Modifier.weight(1f)) {
+                Big(Icons.Outlined.Snooze, stringResource(R.string.snooze), CtrlColors.Surface, CtrlColors.Text, each) {
                     RingService.send(context, RingService.ACTION_SNOOZE, r.id)
                 }
-                Big(Icons.Outlined.AlarmOff, stringResource(R.string.dismiss), CtrlColors.Accent, CtrlColors.OnAccent, Modifier.weight(1f)) {
+                Big(Icons.Outlined.AlarmOff, stringResource(R.string.dismiss), CtrlColors.Accent, CtrlColors.OnAccent, each) {
                     if (r.challenge > 0) solving = true else RingService.send(context, RingService.ACTION_DISMISS, r.id)
                 }
             }
@@ -170,7 +177,26 @@ private fun AlarmScreen(r: Ringing) {
             Spacer(Modifier.height(10.dp))
             Text(stringResource(R.string.challenge_hint), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, textAlign = TextAlign.Center)
         }
-        Spacer(Modifier.height(12.dp))
+    }
+    // The buttons get their room first, always: an alarm must be stoppable. The time and the label take what is left
+    // and scroll when that is too little (a phone on its side, very large text, a long label).
+    BoxWithConstraints(Modifier.fillMaxSize().pulseBackground().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = Gutter, vertical = 16.dp)) {
+        if (maxHeight < 480.dp && maxWidth > maxHeight) {
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) { face(false) }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) { buttons() }
+            }
+        } else {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+                ) { face(this@BoxWithConstraints.maxHeight > 560.dp) }
+                Spacer(Modifier.height(16.dp))
+                buttons()
+                Spacer(Modifier.height(20.dp))
+            }
+        }
     }
 }
 
@@ -214,10 +240,10 @@ private fun Big(icon: ImageVector, label: String, bg: Color, fg: Color, modifier
     Column(
         modifier.clip(CtrlShapes.Hero).background(bg).clickable(role = Role.Button, onClickLabel = label, onClick = onClick).padding(vertical = 26.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
     ) {
         Icon(icon, null, Modifier.size(30.dp), tint = fg)
-        Text(label, style = MaterialTheme.typography.titleMedium, color = fg)
+        Text(label, style = MaterialTheme.typography.titleMedium, color = fg, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 8.dp))
     }
 }
 

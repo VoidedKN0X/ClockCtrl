@@ -58,7 +58,9 @@ import com.vknxworks.clockctrl.alarm.Timers
 import com.vknxworks.clockctrl.alarm.formatMs
 import com.vknxworks.clockctrl.data.ClockStore
 import com.vknxworks.clockctrl.data.Timer
-import com.vknxworks.clockctrl.ui.common.rememberNow
+import com.vknxworks.clockctrl.ui.common.rememberNowState
+import androidx.compose.runtime.derivedStateOf
+import com.vknxworks.clockctrl.ui.theme.islandTicking
 import com.vknxworks.clockctrl.ui.components.CtrlButton
 import com.vknxworks.clockctrl.ui.components.CtrlProgressBar
 import com.vknxworks.clockctrl.ui.components.CtrlSquareButton
@@ -76,7 +78,6 @@ fun TimerScreen() {
     val data by ClockStore.data.collectAsStateWithLifecycle()
     var adding by rememberSaveable { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Timer?>(null) }
-    val now = rememberNow(250L)
     val showInput = adding || data.timers.isEmpty()
     // Newest first; reversed when the timers change, not on every tick.
     val timers = data.timers
@@ -100,7 +101,7 @@ fun TimerScreen() {
             val list = rememberLazyListState()
             ScrollToTopOnReselect(TimersRoute, list)
             LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 6.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(newestFirst, key = { it.id }) { t -> TimerCard(t, now, onRename = { renaming = t }) }
+                items(newestFirst, key = { it.id }) { t -> TimerCard(t, onRename = { renaming = t }) }
                 item { Spacer(Modifier.bottomClearance(0.dp)) }
             }
         }
@@ -114,11 +115,9 @@ fun TimerScreen() {
 }
 
 @Composable
-private fun TimerCard(t: Timer, now: Long, onRename: () -> Unit) {
+private fun TimerCard(t: Timer, onRename: () -> Unit) {
     val context = LocalContext.current
-    val left = t.left(now)
     val ringing = t.ringing
-    val progress = if (t.lengthMs > 0) left / t.lengthMs.toFloat() else 0f
     Column(
         Modifier.fillMaxWidth().clip(CtrlShapes.Card)
             .background(if (ringing) CtrlColors.Accent else CtrlColors.Surface)
@@ -135,11 +134,7 @@ private fun TimerCard(t: Timer, now: Long, onRename: () -> Unit) {
             if (!ringing) CtrlSquareButton(Icons.Outlined.Edit, stringResource(R.string.timer_label), onClick = onRename, size = 36.dp, tint = CtrlColors.Muted)
             CtrlSquareButton(Icons.Outlined.Delete, stringResource(R.string.delete), onClick = { Timers.delete(context, t.id) }, size = 36.dp, tint = if (ringing) CtrlColors.OnAccent else CtrlColors.Muted)
         }
-        Text(
-            if (ringing) stringResource(R.string.timer_done) else formatMs(left + if (t.running) 999 else 0),
-            style = CtrlType.Hero.copy(fontSize = 56.sp), color = fg,
-        )
-        if (!ringing) CtrlProgressBar(progress, color = if (t.running) CtrlColors.Accent else CtrlColors.ProgressFill)
+        if (ringing) Text(stringResource(R.string.timer_done), style = CtrlType.Hero.copy(fontSize = 56.sp), color = fg) else TimerReadout(t, fg)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             when {
                 ringing -> {
@@ -156,6 +151,21 @@ private fun TimerCard(t: Timer, now: Long, onRename: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/**
+ * The time left and its bar. Only this part of a card follows the clock, in a layer of its own, and it is drawn again
+ * only when the second it shows changes: the page isn't drawn again for it and the tab bar doesn't blur again.
+ */
+@Composable
+private fun TimerReadout(t: Timer, color: androidx.compose.ui.graphics.Color) {
+    Column(Modifier.fillMaxWidth().islandTicking(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val now = rememberNowState(if (t.running) 250L else 60_000L)
+        // Whole seconds while running, rounded up as shown.
+        val left by remember(t) { derivedStateOf { if (t.running) (t.left(now.longValue) + 999) / 1000 * 1000 else t.left() } }
+        Text(formatMs(left), style = CtrlType.Hero.copy(fontSize = 56.sp), color = color)
+        CtrlProgressBar(if (t.lengthMs > 0) (left / t.lengthMs.toFloat()).coerceAtMost(1f) else 0f, color = if (t.running) CtrlColors.Accent else CtrlColors.ProgressFill)
     }
 }
 

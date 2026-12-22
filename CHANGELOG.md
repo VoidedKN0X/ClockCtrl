@@ -4,6 +4,20 @@ What changed in each ClockCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.13.1 (2026-12-22)
+
+Checked on a spare test phone before this release was published: update over 0.13.0 with alarms set, stopwatch and laps, one and six running timers, the alarm editor, and an alarm that rang (dismissed from its own screen), in four languages, light and dark, large text and landscape.
+
+### Fixed
+- **The ringing screen in landscape.** With the phone on its side the Snooze and Dismiss buttons were squashed until their names were gone. The time is now on one side and the two buttons, full size, on the other. The buttons always get their room first, also with very large text or a long label.
+- **The stopwatch uses about half the battery it did while it's on screen.** Every tick made the floating tab bar blur the page again; now the bar only does that when something behind it changes. Running timers are drawn again once a second instead of four times.
+- **A new lap stays in view.** With the lap list at its top, a new lap went in just above the visible part.
+- **Button names at very large text:** "Réinitialiser" and "Reprendre" beside each other are no longer cut, and long page titles take a second line.
+- **Landscape with large text:** the tabs in the side rail scroll when they don't all fit, instead of being squeezed into each other.
+
+### How it's made
+- One library less: the blur is ClockCtrl's own code now (the Haze library is gone).
+
 ## v0.13.0 (2026-12-22)
 
 Checked on a phone with a debug build before this release was published: alarms set in 0.12.2 still ring after updating to this version without opening the app; a snoozed alarm comes back, with its notification, after the app was force-stopped and opened again, and rings at the snoozed time; the new notice before an alarm with its Skip button for one-time and repeating alarms; tapping the active tab on all four tabs; turning the phone; the stopwatch in landscape and with large text; Dutch, German and French. Measured on a release-like build (old → new): app in the background for a minute with an alarm set 70 → 0 ms of processor time; in the background with the stopwatch running 5100 → 40 ms per 30 s; stopwatch on screen 6450 → 5990 ms per 10 s (main thread 1720 → 1090 ms per 8 s); cold start 549 → 544 ms (median of 5).

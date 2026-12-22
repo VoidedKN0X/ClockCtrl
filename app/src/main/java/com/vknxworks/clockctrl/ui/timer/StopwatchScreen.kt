@@ -1,5 +1,5 @@
 package com.vknxworks.clockctrl.ui.timer
-import androidx.compose.ui.graphics.graphicsLayer
+import com.vknxworks.clockctrl.ui.theme.islandTicking
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.draw.drawBehind
@@ -172,6 +172,8 @@ fun StopwatchScreen() {
         ScrollToTopOnReselect(StopwatchRoute, list)
         // Turned on its side with laps on screen: start at the time, not somewhere in the laps.
         LaunchedEffect(low) { if (low) list.scrollToItem(0) }
+        // A new lap goes in above the first row: at the top of the list, stay at the top so the newest lap is in view.
+        LaunchedEffect(laps.size) { if (list.firstVisibleItemIndex <= 1 && !list.isScrollInProgress) list.scrollToItem(0) }
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)) {
             if (low) {
                 item(key = "top") { top() }
@@ -198,9 +200,9 @@ fun StopwatchScreen() {
 /** The running time, and the current lap's time under it while laps are being taken. */
 @Composable
 private fun StopwatchReadout(sw: Stopwatch) {
-    // The time changes 25 times a second while running. It is drawn, not laid out: only these lines redraw on a
+    // The time changes 15 times a second while running. It is drawn, not laid out: only these lines redraw on a
     // tick, and nothing else on the page is measured or composed again.
-    val now = rememberNowState(if (sw.running) 40L else 1000L)
+    val now = rememberNowState(if (sw.running) 66L else 1000L)
     val slow = sw.elapsed(rememberNow(1000L))
     val long = slow >= 3_600_000L
     Ticking(CtrlType.Hero.copy(fontSize = if (long) 48.sp else 64.sp), CtrlColors.Text, formatMs(slow)) { formatMs(sw.elapsed(now.longValue), hundredths = true) }
@@ -226,8 +228,8 @@ private fun Ticking(style: androidx.compose.ui.text.TextStyle, color: androidx.c
             .fillMaxWidth()
             .height(height)
             .semantics { this.text = androidx.compose.ui.text.AnnotatedString(spoken) }
-            // Its own layer: a tick redraws this line only, not everything else on the page with it.
-            .graphicsLayer()
+            // Its own layer: a tick redraws this line only, not the page.
+            .islandTicking()
             .drawBehind {
                 val line = measurer.measure(text(), drawn, maxLines = 1, softWrap = false)
                 val fit = (size.width / line.size.width).coerceAtMost(1f)
@@ -244,12 +246,23 @@ private fun Btn(label: String, icon: ImageVector, accent: Boolean, modifier: Mod
     val bg = if (accent) CtrlColors.Accent else CtrlColors.Surface
     val fg = if (accent) CtrlColors.OnAccent else CtrlColors.Text
     Row(
-        modifier.clip(CtrlShapes.Hero).background(bg).clickable(role = Role.Button, onClick = onClick).padding(vertical = 20.dp),
+        modifier.clip(CtrlShapes.Hero).background(bg).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 20.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, Modifier.size(24.dp), tint = fg)
         Spacer(Modifier.size(8.dp))
-        Text(label, style = MaterialTheme.typography.titleMedium, color = fg)
+        // One line that gets smaller when it doesn't fit ("Réinitialiser" beside "Reprendre" at the largest text),
+        // instead of breaking in the middle of the word.
+        val style = MaterialTheme.typography.titleMedium
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 2)
+        val line = with(androidx.compose.ui.platform.LocalDensity.current) { style.lineHeight.toDp() }
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f, fill = false).height(line), contentAlignment = Alignment.Center) {
+            val wide = remember(label, style, androidx.compose.ui.platform.LocalDensity.current) { measurer.measure(label, style, maxLines = 1, softWrap = false).size.width }
+            val k = if (wide > constraints.maxWidth && wide > 0) (constraints.maxWidth * 0.98f / wide).coerceIn(0.55f, 1f) else 1f
+            // In pixels: Android enlarges small text more than big text, so a smaller sp size alone shrinks too little.
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            Text(label, style = if (k < 1f) style.copy(fontSize = with(d) { (style.fontSize.toPx() * k).toSp() }) else style, color = fg, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        }
     }
 }

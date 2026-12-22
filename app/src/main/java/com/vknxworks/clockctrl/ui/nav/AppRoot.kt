@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.vknxworks.clockctrl.ui.theme.islandSource
+import androidx.compose.foundation.verticalScroll
 
 import com.vknxworks.clockctrl.ui.theme.pulseBackground
 import com.vknxworks.clockctrl.ui.theme.PulseStatusBar
@@ -159,25 +160,31 @@ private fun MainScaffold() {
                         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
-                        Spacer(Modifier.weight(1f))
-                        topDestinations.forEachIndexed { i, d ->
-                            val top = d.item()
-                            val selected = i == selectedIndex
-                            NavigationRailItem(
-                                selected = selected,
-                                onClick = { selectTab(i) },
-                                icon = { Icon(if (selected) top.selectedIcon else top.icon, contentDescription = top.label) },
-                                label = { Text(top.label, Modifier.padding(horizontal = 8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
-                                colors = NavigationRailItemDefaults.colors(
-                                    selectedIconColor = CtrlColors.OnAccent,
-                                    selectedTextColor = CtrlColors.Text,
-                                    indicatorColor = CtrlColors.Accent,
-                                    unselectedIconColor = CtrlColors.Muted,
-                                    unselectedTextColor = CtrlColors.Muted,
-                                ),
-                            )
+                        // Centred while they fit; in a low window with large text they scroll instead of being squeezed
+                        // into each other.
+                        androidx.compose.foundation.layout.Column(
+                            Modifier.fillMaxHeight().verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            topDestinations.forEachIndexed { i, d ->
+                                val top = d.item()
+                                val selected = i == selectedIndex
+                                NavigationRailItem(
+                                    selected = selected,
+                                    onClick = { selectTab(i) },
+                                    icon = { Icon(if (selected) top.selectedIcon else top.icon, contentDescription = top.label) },
+                                    label = { Text(top.label, Modifier.padding(horizontal = 8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                                    colors = NavigationRailItemDefaults.colors(
+                                        selectedIconColor = CtrlColors.OnAccent,
+                                        selectedTextColor = CtrlColors.Text,
+                                        indicatorColor = CtrlColors.Accent,
+                                        unselectedIconColor = CtrlColors.Muted,
+                                        unselectedTextColor = CtrlColors.Muted,
+                                    ),
+                                )
+                            }
                         }
-                        Spacer(Modifier.weight(1f))
                     }
                     Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { host() }
                 }
