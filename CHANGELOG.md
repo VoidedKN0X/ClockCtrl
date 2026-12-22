@@ -4,6 +4,14 @@ What changed in each ClockCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.13.2 (2026-12-22)
+
+Checked on a phone before this release was published: the running stopwatch next to the previous version (processor time over 15 seconds in a release-like build: 5.6 s before, 3.7 s now), and how it looks in four languages, light and dark, with large text and in landscape.
+
+### Changed
+- **The running stopwatch asks less of the phone.** It shows tenths while it runs, ten times a second, and the exact hundredths when you pause and in the laps. Each digit is laid out once and keeps its place while it runs.
+- **Switches in Settings** have the same icon tile as the other rows.
+
 ## v0.13.1 (2026-12-22)
 
 Checked on a spare test phone before this release was published: update over 0.13.0 with alarms set, stopwatch and laps, one and six running timers, the alarm editor, and an alarm that rang (dismissed from its own screen), in four languages, light and dark, large text and landscape.

@@ -200,16 +200,18 @@ fun StopwatchScreen() {
 /** The running time, and the current lap's time under it while laps are being taken. */
 @Composable
 private fun StopwatchReadout(sw: Stopwatch) {
-    // The time changes 15 times a second while running. It is drawn, not laid out: only these lines redraw on a
-    // tick, and nothing else on the page is measured or composed again.
-    val now = rememberNowState(if (sw.running) 66L else 1000L)
+    // While running the time shows tenths, ten times a second; stopped, and in the laps, it is exact to a hundredth.
+    // Each redraw costs the phone a frame of its own, and hundredths were only a blur. It is drawn, not laid out: only
+    // these lines redraw on a tick, and nothing else on the page is measured or composed again.
+    val now = rememberNowState(if (sw.running) 100L else 1000L)
+    fun shown(ms: Long) = formatMs(ms, hundredths = true).let { if (sw.running) it.dropLast(1) else it }
     val slow = sw.elapsed(rememberNow(1000L))
     val long = slow >= 3_600_000L
-    Ticking(CtrlType.Hero.copy(fontSize = if (long) 48.sp else 64.sp), CtrlColors.Text, formatMs(slow)) { formatMs(sw.elapsed(now.longValue), hundredths = true) }
+    Ticking(CtrlType.Hero.copy(fontSize = if (long) 48.sp else 64.sp), CtrlColors.Text, formatMs(slow)) { shown(sw.elapsed(now.longValue)) }
     if (sw.running && sw.laps.isNotEmpty()) {
         val lap = stringResource(R.string.lap_n, sw.laps.size + 1)
         val last = sw.laps.last()
-        Ticking(CtrlType.Data, CtrlColors.Muted, lap + " · " + formatMs(slow - last)) { lap + " · " + formatMs(sw.elapsed(now.longValue) - last, hundredths = true) }
+        Ticking(CtrlType.Data, CtrlColors.Muted, lap + " · " + formatMs(slow - last)) { lap + " · " + shown(sw.elapsed(now.longValue) - last) }
     }
 }
 
@@ -219,10 +221,14 @@ private fun StopwatchReadout(sw: Stopwatch) {
  */
 @Composable
 private fun Ticking(style: androidx.compose.ui.text.TextStyle, color: androidx.compose.ui.graphics.Color, spoken: String, text: () -> String) {
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 2)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 0)
     val density = androidx.compose.ui.platform.LocalDensity.current
     val height = with(density) { style.lineHeight.toDp() }
     val drawn = style.copy(color = color)
+    // Each character is laid out once and then only drawn. Digits get the width of the widest one, so the line doesn't
+    // shiver while it runs.
+    val glyphs = remember(drawn, density) { HashMap<Char, androidx.compose.ui.text.TextLayoutResult>() }
+    val digit = remember(drawn, density) { ('0'..'9').maxOf { d -> measurer.measure(d.toString(), drawn, maxLines = 1, softWrap = false).also { glyphs[d] = it }.size.width } }
     androidx.compose.foundation.layout.Box(
         Modifier
             .fillMaxWidth()
@@ -231,12 +237,26 @@ private fun Ticking(style: androidx.compose.ui.text.TextStyle, color: androidx.c
             // Its own layer: a tick redraws this line only, not the page.
             .islandTicking()
             .drawBehind {
-                val line = measurer.measure(text(), drawn, maxLines = 1, softWrap = false)
-                val fit = (size.width / line.size.width).coerceAtMost(1f)
+                val line = text()
+                fun glyph(ch: Char) = glyphs.getOrPut(ch) { measurer.measure(ch.toString(), drawn, maxLines = 1, softWrap = false) }
+                fun wide(ch: Char) = if (ch in '0'..'9') digit else glyph(ch).size.width
+                var width = 0
+                for (ch in line) width += wide(ch)
+                if (width == 0) return@drawBehind
+                val fit = (size.width / width).coerceAtMost(1f)
+                val high = glyph('0').size.height
                 withTransform({
-                    translate((size.width - line.size.width * fit) / 2f, (size.height - line.size.height * fit) / 2f)
+                    translate((size.width - width * fit) / 2f, (size.height - high * fit) / 2f)
                     scale(fit, fit, androidx.compose.ui.geometry.Offset.Zero)
-                }) { drawText(line) }
+                }) {
+                    var x = 0f
+                    for (ch in line) {
+                        val g = glyph(ch)
+                        val w = wide(ch)
+                        drawText(g, topLeft = androidx.compose.ui.geometry.Offset(x + (w - g.size.width) / 2f, 0f))
+                        x += w
+                    }
+                }
             },
     )
 }
