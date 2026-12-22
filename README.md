@@ -13,10 +13,10 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 ## Screenshots
 
 <p>
-<img src=".github/assets/screenshots/1-alarms.png" alt="Alarms" width="200">
-<img src=".github/assets/screenshots/2-edit-alarm.png" alt="Editing an alarm" width="200">
-<img src=".github/assets/screenshots/3-timers.png" alt="Two timers running" width="200">
-<img src=".github/assets/screenshots/4-stopwatch.png" alt="Stopwatch with laps" width="200">
+<img src=".github/assets/screenshots/1-alarms.png" width="200" alt="Alarms">
+<img src=".github/assets/screenshots/2-new-alarm.png" width="200" alt="New alarm">
+<img src=".github/assets/screenshots/3-timer.png" width="200" alt="Timer">
+<img src=".github/assets/screenshots/4-stopwatch.png" width="200" alt="Stopwatch">
 </p>
 
 ## Features
