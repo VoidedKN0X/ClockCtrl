@@ -22,6 +22,7 @@ object Notifications {
     private const val ID_TIMER_BASE = 10_000
     private const val ID_SNOOZE_BASE = 20_000
     private const val ID_SUNRISE_BASE = 30_000
+    private const val ID_UPCOMING_BASE = 40_000
 
     private const val CH_RING = "ringing"
     private const val CH_SUNRISE = "sunrise"
@@ -30,6 +31,7 @@ object Notifications {
     private const val CH_STOPWATCH = "stopwatch"
     private const val CH_MISSED = "missed_alarms"
     private const val CH_SNOOZE = "snoozed"
+    private const val CH_UPCOMING = "upcoming"
 
     fun channels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
@@ -63,6 +65,10 @@ object Notifications {
         })
         nm.createNotificationChannel(NotificationChannel(CH_SNOOZE, context.getString(R.string.ch_snoozed), NotificationManager.IMPORTANCE_LOW).apply {
             description = context.getString(R.string.ch_snoozed_desc)
+            setShowBadge(false)
+        })
+        nm.createNotificationChannel(NotificationChannel(CH_UPCOMING, context.getString(R.string.ch_upcoming), NotificationManager.IMPORTANCE_LOW).apply {
+            description = context.getString(R.string.ch_upcoming_desc)
             setShowBadge(false)
         })
         nm.createNotificationChannel(NotificationChannel(CH_MISSED, context.getString(R.string.ch_missed), NotificationManager.IMPORTANCE_DEFAULT).apply {
@@ -265,6 +271,30 @@ object Notifications {
         // An alarm with a dismiss sum is dismissed by solving it when it rings again, not from here.
         if (challenge <= 0) b.addAction(act(context, R.string.dismiss, broadcast(context, ActionReceiver.SNOOZE_CANCEL, alarmId, 5000 + alarmId)))
         runCatching { nm.notify(ID_SNOOZE_BASE + alarmId, b.build()) }
+    }
+
+    /** The quiet notice before an alarm rings. It goes by itself when the alarm rings. */
+    fun upcoming(context: Context, alarm: com.vknxworks.clockctrl.data.Alarm, ringAt: Long) {
+        channels(context)
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        val b = Notification.Builder(context, CH_UPCOMING)
+            .setSmallIcon(R.drawable.ic_stat_alarm)
+            .setContentTitle(alarm.label.ifBlank { context.getString(R.string.upcoming_title) })
+            .setContentText(context.getString(R.string.upcoming_text, time(context, ringAt)))
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setContentIntent(open(context, MainActivity.ACTION_SHOW_ALARMS, 302))
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setTimeoutAfter((ringAt - System.currentTimeMillis()).coerceAtLeast(1000))
+        // Skipping from here would get round the dismiss sum; with one, the notice only tells.
+        if (alarm.challenge <= 0) {
+            b.addAction(act(context, R.string.sunrise_skip, broadcast(context, ActionReceiver.ALARM_SKIP, alarm.id, 9_000_000 + alarm.id)))
+        }
+        runCatching { nm.notify(ID_UPCOMING_BASE + alarm.id, b.build()) }
+    }
+
+    fun cancelUpcoming(context: Context, alarmId: Int) {
+        context.getSystemService(NotificationManager::class.java)?.cancel(ID_UPCOMING_BASE + alarmId)
     }
 
     fun cancelSnoozed(context: Context, alarmId: Int) {

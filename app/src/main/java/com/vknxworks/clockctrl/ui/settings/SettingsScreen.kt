@@ -17,6 +17,8 @@ import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.NotificationsNone
+import com.vknxworks.clockctrl.alarm.Scheduler
 import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.Snooze
 import androidx.compose.material.icons.outlined.Timer
@@ -115,6 +117,20 @@ private fun AlarmsGroup(settings: AppSettings, set: ((AppSettings) -> AppSetting
             data.gradualSeconds,
             icon = Icons.AutoMirrored.Outlined.TrendingUp,
         ) { s -> ClockStore.update(context) { it.copy(gradualSeconds = s) } }
+        GroupChoice(
+            stringResource(R.string.upcoming_notice),
+            listOf(
+                0 to stringResource(R.string.upcoming_off),
+                30 to stringResource(R.string.upcoming_before, minutes(30)),
+                60 to stringResource(R.string.upcoming_before, stringResource(R.string.hour_one)),
+                120 to stringResource(R.string.upcoming_before, stringResource(R.string.hours_n, 2)),
+            ),
+            data.upcomingMinutes,
+            icon = Icons.Outlined.NotificationsNone,
+        ) { m ->
+            ClockStore.update(context) { it.copy(upcomingMinutes = m) }
+            Scheduler.rescheduleAll(context.applicationContext)
+        }
         GroupChoice(
             stringResource(R.string.week_starts),
             WeekStart.entries.map { it to stringResource(it.label) },

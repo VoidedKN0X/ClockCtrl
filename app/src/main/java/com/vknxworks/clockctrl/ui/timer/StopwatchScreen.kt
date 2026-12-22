@@ -1,4 +1,14 @@
 package com.vknxworks.clockctrl.ui.timer
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.semantics
+import com.vknxworks.clockctrl.ui.common.rememberNowState
+import com.vknxworks.clockctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.clockctrl.ui.nav.StopwatchRoute
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.clockctrl.ui.theme.EggKind
@@ -104,8 +114,9 @@ fun StopwatchScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        TabTitle(stringResource(R.string.tab_stopwatch))
+    // The time and its buttons stay put above the laps. In a low window (a phone on its side) they would leave the
+    // laps no room at all: there they scroll along with the list.
+    val top: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             // The running time redraws many times a second; it has its own composable so the rest doesn't.
             StopwatchReadout(sw)
@@ -125,8 +136,10 @@ fun StopwatchScreen() {
                 }
             }
         }
+    }
+    val actions: @Composable () -> Unit = {
         if (laps.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = Gutter), horizontalArrangement = Arrangement.End) {
+            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = Gutter), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = {
                     val text = Backups.lapsText(laps) { n -> context.getString(R.string.lap_n, n) }
                     // Android shows its own "Copied" confirmation.
@@ -146,7 +159,24 @@ fun StopwatchScreen() {
                 }
             }
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)) {
+    }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding()) {
+    val low = maxHeight < 520.dp
+    Column(Modifier.fillMaxSize()) {
+        TabTitle(stringResource(R.string.tab_stopwatch))
+        if (!low) {
+            top()
+            actions()
+        }
+        val list = rememberLazyListState()
+        ScrollToTopOnReselect(StopwatchRoute, list)
+        // Turned on its side with laps on screen: start at the time, not somewhere in the laps.
+        LaunchedEffect(low) { if (low) list.scrollToItem(0) }
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)) {
+            if (low) {
+                item(key = "top") { top() }
+                item(key = "actions") { actions() }
+            }
             itemsIndexed(ordered, key = { _, it -> it.index }) { _, (i, lap) ->
                 val color = when (i) {
                     best -> CtrlColors.AccentText
@@ -162,17 +192,51 @@ fun StopwatchScreen() {
             item { Spacer(Modifier.bottomClearance(0.dp)) }
         }
     }
+    }
 }
 
 /** The running time, and the current lap's time under it while laps are being taken. */
 @Composable
 private fun StopwatchReadout(sw: Stopwatch) {
-    val now = rememberNow(if (sw.running) 40L else 1000L)
-    val elapsed = sw.elapsed(now)
-    Text(formatMs(elapsed, hundredths = true), style = CtrlType.Hero.copy(fontSize = if (elapsed >= 3_600_000L) 48.sp else 64.sp), color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = (CtrlType.Hero.copy(fontSize = if (elapsed >= 3_600_000L) 48.sp else 64.sp)).fontSize * 0.6f, maxFontSize = (CtrlType.Hero.copy(fontSize = if (elapsed >= 3_600_000L) 48.sp else 64.sp)).fontSize, stepSize = 1.sp))
+    // The time changes 25 times a second while running. It is drawn, not laid out: only these lines redraw on a
+    // tick, and nothing else on the page is measured or composed again.
+    val now = rememberNowState(if (sw.running) 40L else 1000L)
+    val slow = sw.elapsed(rememberNow(1000L))
+    val long = slow >= 3_600_000L
+    Ticking(CtrlType.Hero.copy(fontSize = if (long) 48.sp else 64.sp), CtrlColors.Text, formatMs(slow)) { formatMs(sw.elapsed(now.longValue), hundredths = true) }
     if (sw.running && sw.laps.isNotEmpty()) {
-        Text(stringResource(R.string.lap_n, sw.laps.size + 1) + " · " + formatMs(elapsed - sw.laps.last(), hundredths = true), style = CtrlType.Data, color = CtrlColors.Muted)
+        val lap = stringResource(R.string.lap_n, sw.laps.size + 1)
+        val last = sw.laps.last()
+        Ticking(CtrlType.Data, CtrlColors.Muted, lap + " · " + formatMs(slow - last)) { lap + " · " + formatMs(sw.elapsed(now.longValue) - last, hundredths = true) }
     }
+}
+
+/**
+ * One centred line of text that changes many times a second. [text] is read while drawing. A line too wide for the
+ * page (very large text) is scaled down to fit. TalkBack and other readers get [spoken], which changes once a second.
+ */
+@Composable
+private fun Ticking(style: androidx.compose.ui.text.TextStyle, color: androidx.compose.ui.graphics.Color, spoken: String, text: () -> String) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 2)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val height = with(density) { style.lineHeight.toDp() }
+    val drawn = style.copy(color = color)
+    androidx.compose.foundation.layout.Box(
+        Modifier
+            .fillMaxWidth()
+            .height(height)
+            .semantics { this.text = androidx.compose.ui.text.AnnotatedString(spoken) }
+            // Its own layer: a tick redraws this line only, not everything else on the page with it.
+            .graphicsLayer()
+            .drawBehind {
+                val line = measurer.measure(text(), drawn, maxLines = 1, softWrap = false)
+                val fit = (size.width / line.size.width).coerceAtMost(1f)
+                withTransform({
+                    translate((size.width - line.size.width * fit) / 2f, (size.height - line.size.height * fit) / 2f)
+                    scale(fit, fit, androidx.compose.ui.geometry.Offset.Zero)
+                }) { drawText(line) }
+            },
+    )
 }
 
 @Composable

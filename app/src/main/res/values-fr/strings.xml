@@ -120,6 +120,15 @@
     <string name="ch_timers_desc">Affiche le temps restant des minuteurs en cours</string>
     <string name="ch_stopwatch">Chronomètre</string>
     <string name="ch_stopwatch_desc">Affiche le chronomètre pendant qu\'il tourne</string>
+    <string name="ch_upcoming">Alarmes à venir</string>
+    <string name="ch_upcoming_desc">Un avis discret avant qu\'une alarme sonne, avec un bouton pour l\'ignorer</string>
+    <string name="upcoming_title">Alarme à venir</string>
+    <string name="upcoming_text">Sonne à %1$s</string>
+    <string name="upcoming_notice">Avis avant une alarme</string>
+    <string name="upcoming_off">Désactivé</string>
+    <string name="upcoming_before">%1$s avant</string>
+    <string name="hour_one">1 heure</string>
+    <string name="hours_n">%1$d heures</string>
     <string name="ch_snoozed">Alarmes répétées</string>
     <string name="ch_snoozed_desc">Indique quand une alarme répétée sonnera à nouveau</string>
     <string name="ch_missed">Alarmes manquées</string>

@@ -27,6 +27,29 @@ class ClockStoreTest {
         assertSame(running, running.stoppedAfterRinging())
     }
 
+    @Test fun aSnoozeStillAheadRingsAtItsTime() {
+        assertEquals(10_000L, Snooze(alarmId = 1, until = 10_000L).ringAt(now = 4_000L, graceMs = 600_000L))
+    }
+
+    @Test fun aSnoozeThatPassedWhileThePhoneWasOffRingsInAMoment() {
+        // Due two minutes ago, alarms ring for ten: it would still be ringing, so it rings now.
+        val now = 1_000_000L
+        assertEquals(now + Snooze.OVERDUE_DELAY_MS, Snooze(1, now - 120_000L).ringAt(now, graceMs = 600_000L))
+        assertEquals(now + Snooze.OVERDUE_DELAY_MS, Snooze(1, now).ringAt(now, graceMs = 600_000L))
+        assertEquals(now + Snooze.OVERDUE_DELAY_MS, Snooze(1, now - 600_000L).ringAt(now, graceMs = 600_000L))
+    }
+
+    @Test fun aSnoozeOlderThanTheRingTimeIsMissed() {
+        val now = 1_000_000L
+        assertNull(Snooze(1, now - 600_001L).ringAt(now, graceMs = 600_000L))
+    }
+
+    @Test fun snoozesAreSavedAndOlderFilesHaveNone() {
+        assertTrue(ClockStore.decode("""{"alarms":[{"id":1,"hour":7,"minute":30}],"nextId":2}""".toByteArray()).snoozes.isEmpty())
+        val d = ClockStore.decode("""{"alarms":[{"id":1,"hour":7,"minute":30}],"snoozes":[{"alarmId":1,"until":1765843800000,"label":"Work","challenge":2}]}""".toByteArray())
+        assertEquals(listOf(Snooze(1, 1765843800000L, "Work", 2)), d.snoozes)
+    }
+
     @Test fun decodeReadsAValidFile() {
         val text = """{"alarms":[{"id":1,"hour":7,"minute":30}],"nextId":2,"someFutureField":true}"""
         val d = ClockStore.decode(text.toByteArray())

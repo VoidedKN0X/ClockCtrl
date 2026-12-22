@@ -52,6 +52,7 @@ data class SettingsBackup(
     val snoozeMinutes: Int? = null,
     val ringMinutes: Int? = null,
     val gradualSeconds: Int? = null,
+    val upcomingMinutes: Int? = null,
     val timerVibrate: Boolean? = null,
     val cities: List<String>? = null,
 ) {
@@ -149,6 +150,7 @@ object Backups {
         snoozeMinutes = b.snoozeMinutes?.takeIf { it in 1..60 } ?: d.snoozeMinutes,
         ringMinutes = b.ringMinutes?.takeIf { it in 1..60 } ?: d.ringMinutes,
         gradualSeconds = b.gradualSeconds?.takeIf { it in 0..300 } ?: d.gradualSeconds,
+        upcomingMinutes = b.upcomingMinutes?.takeIf { it in 0..720 } ?: d.upcomingMinutes,
         timerVibrate = b.timerVibrate ?: d.timerVibrate,
         cities = b.cities?.filter(validZone)?.distinct()?.take(100) ?: d.cities,
     )

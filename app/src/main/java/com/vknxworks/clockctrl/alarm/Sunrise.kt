@@ -24,6 +24,8 @@ object Sunrise {
         if (!SunriseMath.shouldBegin(ringAt, alarm.sunriseMinutes, now)) return
         if (RingService.ringing.value?.let { !it.isTimer && it.id == alarmId } == true) return
         shown[alarmId] = ringAt
+        // The sunrise has its own way to skip this ring: one notification, not two.
+        Upcoming.end(context, alarmId)
         val startAt = SunriseMath.startAtMillis(ringAt, alarm.sunriseMinutes) ?: return
         Notifications.sunrise(context, alarm, startAt, ringAt, takeOver = !inUse(context))
     }

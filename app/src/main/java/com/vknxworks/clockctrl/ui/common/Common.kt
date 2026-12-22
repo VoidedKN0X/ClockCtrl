@@ -22,21 +22,37 @@ import com.vknxworks.clockctrl.ui.lock.AppLock
 import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import java.time.Duration
+import androidx.lifecycle.repeatOnLifecycle
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
 
-/** The current time, updated every [periodMs]. */
+/**
+ * The current time, updated every [periodMs] while the app is on screen. In the background nothing is shown, so the
+ * ticking stops (a running stopwatch asked for it 25 times a second) and starts again, with the right time, when
+ * the app comes back.
+ */
 @Composable
-fun rememberNow(periodMs: Long = 1000L): Long {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(periodMs) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(periodMs - (now % periodMs).coerceAtMost(periodMs - 1))
+fun rememberNow(periodMs: Long = 1000L): Long = rememberNowState(periodMs).longValue
+
+/**
+ * The same clock as [rememberNow], handed out as a state: read it only while drawing and a fast readout (the
+ * stopwatch's hundredths) redraws its own few pixels without laying the page out again on every tick.
+ */
+@Composable
+fun rememberNowState(periodMs: Long = 1000L): androidx.compose.runtime.LongState {
+    val state = remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var now by state
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(periodMs, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                now = System.currentTimeMillis()
+                delay(periodMs - (now % periodMs).coerceAtMost(periodMs - 1))
+            }
         }
     }
-    return now
+    return state
 }
 
 fun is24h(context: Context) = DateFormat.is24HourFormat(context)

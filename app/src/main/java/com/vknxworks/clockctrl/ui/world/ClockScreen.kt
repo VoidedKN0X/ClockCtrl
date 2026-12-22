@@ -1,5 +1,8 @@
 package com.vknxworks.clockctrl.ui.world
 
+import com.vknxworks.clockctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.clockctrl.ui.nav.ClockRoute
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.vknxworks.clockctrl.ui.theme.PulseRingHero
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,7 +91,9 @@ fun ClockScreen() {
     val local = ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault())
     val next = remember(data, now / 60_000) { Scheduler.nextAlarm(data) }
 
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect(ClockRoute, list)
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             TabTitle(
                 stringResource(R.string.tab_clock),

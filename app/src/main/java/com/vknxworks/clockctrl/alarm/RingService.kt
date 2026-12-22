@@ -70,6 +70,7 @@ class RingService : Service() {
                 // Set the next ring straight away, so a repeating alarm keeps working even if this one isn't stopped.
                 Scheduler.afterRing(this, id)
                 Sunrise.stop(this, id)
+                Upcoming.end(this, id)
                 if (current != null && !current.isTimer) Notifications.missed(this, current.label)
                 // After a sunrise the sound always fades in, even with "Gradually louder" off.
                 val gradual = ClockStore.data.value.gradualSeconds.let { if (alarm.sunriseMinutes > 0) maxOf(it, SUNRISE_FADE_SECONDS) else it }
@@ -86,8 +87,8 @@ class RingService : Service() {
                 val r = _ringing.value
                 if (r != null && !r.isTimer) {
                     val minutes = ClockStore.load(this).snoozeMinutes
-                    Scheduler.snooze(this, r.id, minutes)
-                    Notifications.snoozed(this, r.id, r.label, System.currentTimeMillis() + minutes * 60_000L, r.challenge)
+                    val until = Scheduler.snooze(this, r.id, minutes, r.label, r.challenge)
+                    Notifications.snoozed(this, r.id, r.label, until, r.challenge)
                 }
                 stopRinging()
             }

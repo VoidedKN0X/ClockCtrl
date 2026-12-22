@@ -23,8 +23,9 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 - **Works fully offline.** ClockCtrl doesn't have the internet permission and never goes online. Alarms, timers and cities are stored only on this phone
 - **Alarms** that repeat on the days you pick or ring once, with a label, their own sound (or silent) and vibration. Skip just the next ring of a repeating alarm, and see how long until each alarm rings
-- **Reliable ringing:** alarms use Android's alarm clock scheduling, ring at alarm volume through Do Not Disturb, show over the lock screen, ring after a restart before you unlock, and are set again after a time zone or clock change
+- **Reliable ringing:** alarms use Android's alarm clock scheduling, ring at alarm volume through Do Not Disturb, show over the lock screen, ring after a restart before you unlock, a snoozed alarm rings again after a restart too, and everything is set again after an app update or a time zone or clock change
 - **Ringing screen** with Snooze and Dismiss; the volume keys snooze. Snooze length, how long an alarm rings before it goes quiet, and gradually louder sound are in Settings; an alarm that goes quiet leaves a missed alarm notification
+- **Notice before an alarm:** a quiet notification 2 hours before an alarm rings (30 minutes, 1 hour or off in Settings) with **Skip this alarm**, for the morning you're up first. A repeating alarm rings as usual the next time. It doesn't wake the phone, so it costs no battery
 - **Sunrise alarm** (per alarm): 5 to 30 minutes before the alarm, the screen slowly brightens from a deep warm colour to bright white over the lock screen, then the sound fades in. If you're using the phone then, a quiet notification shows instead
 - **Solve a sum to dismiss** (per alarm): an easy, medium or hard sum with a large keypad and TalkBack support; Snooze stays one tap, and after 3 wrong answers you get a new sum
 - **World clock:** your local time and date, the next alarm, and any cities you add with the difference to your time
@@ -77,7 +78,7 @@ If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X
 | --- | --- |
 | Alarms and reminders (`USE_EXACT_ALARM`) | Ringing alarms and timers at the exact time. |
 | Run at startup (`RECEIVE_BOOT_COMPLETED`) | Setting your alarms again after the phone restarts. |
-| Notifications (`POST_NOTIFICATIONS`) | Running timers, the stopwatch, snoozed and missed alarms, and the ringing alarm. |
+| Notifications (`POST_NOTIFICATIONS`) | Running timers, the stopwatch, snoozed, upcoming and missed alarms, and the ringing alarm. |
 | Full-screen alerts (`USE_FULL_SCREEN_INTENT`) | Showing the ringing alarm or timer over the lock screen. |
 | Foreground service (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`) | Playing the alarm sound until you stop it. |
 | Vibration (`VIBRATE`) | Vibrating while an alarm rings, if the alarm has vibration on. |

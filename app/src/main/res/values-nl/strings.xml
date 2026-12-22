@@ -121,6 +121,15 @@
     <string name="ch_timers_desc">Toont de resterende tijd van lopende timers</string>
     <string name="ch_stopwatch">Stopwatch</string>
     <string name="ch_stopwatch_desc">Toont de stopwatch terwijl hij loopt</string>
+    <string name="ch_upcoming">Komende wekkers</string>
+    <string name="ch_upcoming_desc">Een stille melding voordat een wekker afgaat, met een knop om hem over te slaan</string>
+    <string name="upcoming_title">Komende wekker</string>
+    <string name="upcoming_text">Gaat af om %1$s</string>
+    <string name="upcoming_notice">Melding vóór een wekker</string>
+    <string name="upcoming_off">Uit</string>
+    <string name="upcoming_before">%1$s ervoor</string>
+    <string name="hour_one">1 uur</string>
+    <string name="hours_n">%1$d uur</string>
     <string name="ch_snoozed">Gesnoozede wekkers</string>
     <string name="ch_snoozed_desc">Toont wanneer een gesnoozede wekker opnieuw afgaat</string>
     <string name="ch_missed">Gemiste wekkers</string>

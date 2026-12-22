@@ -1,6 +1,4 @@
 package com.vknxworks.clockctrl.ui.components
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.vknxworks.clockctrl.ui.theme.islandToggle
 import com.vknxworks.clockctrl.ui.theme.islandTrack
 import com.vknxworks.clockctrl.ui.theme.islandBar
@@ -97,7 +95,7 @@ val LocalBottomClearance = compositionLocalOf { 0.dp }
 /** "SUM/CTRL": the app's wordmark, the slash in the accent. */
 @Composable
 fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
-    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** A mono section label: UPPERCASE, spaced out, muted. */
@@ -116,7 +114,7 @@ fun StatusDot(active: Boolean, modifier: Modifier = Modifier, color: Color = if 
 @Composable
 fun StatusTag(text: String, active: Boolean, modifier: Modifier = Modifier, color: Color = if (active) CtrlColors.AccentText else CtrlColors.Inactive) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(text.uppercase(), style = CtrlType.Status, color = color, maxLines = 1)
+        Text(text.uppercase(), style = CtrlType.Status, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         Spacer(Modifier.width(8.dp))
         StatusDot(active)
     }
@@ -174,7 +172,7 @@ fun CtrlHeroCard(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = CtrlType.LabelStrong, color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (meta != null) Text(meta, style = CtrlType.LabelStrong, color = CtrlColors.Text, maxLines = 1)
+            if (meta != null) Text(meta, style = CtrlType.LabelStrong, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides CtrlColors.Text) {
             content()
@@ -502,16 +500,7 @@ fun CtrlBottomBar(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(if (selected) item.selectedIcon else item.icon, null, Modifier.size(20.dp), tint = fg)
-                    // The label only when it fits whole (a cut-off "Vi…" helps nobody); the tab keeps its name for
-                    // TalkBack either way.
-                    var labelFits by remember(item.label) { mutableStateOf(true) }
-                    if (selected && labelFits) {
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            item.label, style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, softWrap = false,
-                            overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow) labelFits = false },
-                        )
-                    }
+                    if (selected) TabLabel(item.label, MaterialTheme.typography.labelLarge, fg)
                 }
             }
         }
@@ -521,3 +510,25 @@ fun CtrlBottomBar(
 /** Keeps content from being hidden behind the floating bar. */
 @Composable
 fun Modifier.bottomClearance(extra: Dp = 24.dp): Modifier = padding(bottom = extra + LocalBottomClearance.current)
+
+/**
+ * The selected tab's name next to its icon, only when it fits whole in the room the bar has left (large text,
+ * display size, long translations): a cut-off "Cal…" helps nobody, and the other tabs keep their 48 dp. Decided on
+ * every layout, so it comes back as soon as there's room again. TalkBack hears the name either way.
+ */
+@Composable
+private fun TabLabel(label: String, style: androidx.compose.ui.text.TextStyle, color: Color) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints {
+        val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
+        val width = measurer.measure(label, style, maxLines = 1, softWrap = false).size.width
+        if (gap + width <= constraints.maxWidth) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(8.dp))
+                Text(label, style = style, color = color, maxLines = 1, softWrap = false)
+            }
+        } else {
+            Box(Modifier.semantics { contentDescription = label })
+        }
+    }
+}

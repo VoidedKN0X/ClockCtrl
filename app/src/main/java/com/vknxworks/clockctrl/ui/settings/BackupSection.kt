@@ -104,6 +104,7 @@ fun BackupGroup() {
                     snoozeMinutes = d.snoozeMinutes,
                     ringMinutes = d.ringMinutes,
                     gradualSeconds = d.gradualSeconds,
+                    upcomingMinutes = d.upcomingMinutes,
                     timerVibrate = d.timerVibrate,
                     cities = d.cities,
                 ),
@@ -188,6 +189,8 @@ fun BackupGroup() {
                             withContext(Dispatchers.IO) {
                                 val zones = ZoneId.getAvailableZoneIds()
                                 ClockStore.update(context) { d -> Backups.applyClockSettings(b, d) { it in zones } }
+                                // The notice before an alarm may have changed: its triggers follow.
+                                com.vknxworks.clockctrl.alarm.Scheduler.rescheduleAll(context.applicationContext)
                             }
                             c.settings.update { cur ->
                                 cur.copy(

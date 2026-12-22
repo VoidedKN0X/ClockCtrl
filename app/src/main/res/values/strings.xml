@@ -144,6 +144,15 @@
     <string name="ch_timers_desc">Shows the time left on running timers</string>
     <string name="ch_stopwatch">Stopwatch</string>
     <string name="ch_stopwatch_desc">Shows the stopwatch while it runs</string>
+    <string name="ch_upcoming">Upcoming alarms</string>
+    <string name="ch_upcoming_desc">A quiet notice before an alarm rings, with a button to skip it</string>
+    <string name="upcoming_title">Upcoming alarm</string>
+    <string name="upcoming_text">Rings at %1$s</string>
+    <string name="upcoming_notice">Notice before an alarm</string>
+    <string name="upcoming_off">Off</string>
+    <string name="upcoming_before">%1$s before</string>
+    <string name="hour_one">1 hour</string>
+    <string name="hours_n">%1$d hours</string>
     <string name="ch_snoozed">Snoozed alarms</string>
     <string name="ch_snoozed_desc">Shows when a snoozed alarm rings again</string>
     <string name="ch_missed">Missed alarms</string>

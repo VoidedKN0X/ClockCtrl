@@ -112,4 +112,13 @@ class BackupTest {
         assertEquals("Lap 1\t0:12.34\t0:12.34", text)
         assertTrue(Backups.duration(-5).startsWith("0:00"))
     }
+
+    @Test fun `the notice before an alarm travels with the settings and an old file leaves it alone`() {
+        val round = Backups.parseSettings(Backups.exportSettings(SettingsBackup(upcomingMinutes = 30)))
+        assertEquals(30, Backups.applyClockSettings(round, ClockData()) { true }.upcomingMinutes)
+        assertEquals(0, Backups.applyClockSettings(SettingsBackup(upcomingMinutes = 0), ClockData()) { true }.upcomingMinutes)
+        // A file from before this setting existed, or a value out of range: what is set here stays.
+        assertEquals(60, Backups.applyClockSettings(SettingsBackup(), ClockData(upcomingMinutes = 60)) { true }.upcomingMinutes)
+        assertEquals(120, Backups.applyClockSettings(SettingsBackup(upcomingMinutes = -5), ClockData()) { true }.upcomingMinutes)
+    }
 }

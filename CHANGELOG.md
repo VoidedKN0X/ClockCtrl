@@ -4,6 +4,30 @@ What changed in each ClockCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.13.0 (2026-12-22)
+
+Checked on a phone with a debug build before this release was published: alarms set in 0.12.2 still ring after updating to this version without opening the app; a snoozed alarm comes back, with its notification, after the app was force-stopped and opened again, and rings at the snoozed time; the new notice before an alarm with its Skip button for one-time and repeating alarms; tapping the active tab on all four tabs; turning the phone; the stopwatch in landscape and with large text; Dutch, German and French. Measured on a release-like build (old → new): app in the background for a minute with an alarm set 70 → 0 ms of processor time; in the background with the stopwatch running 5100 → 40 ms per 30 s; stopwatch on screen 6450 → 5990 ms per 10 s (main thread 1720 → 1090 ms per 8 s); cold start 549 → 544 ms (median of 5).
+
+### Added
+- **A notice before an alarm rings.** Two hours before an alarm (or right away when it rings sooner), a quiet notification shows when it rings, with **Skip this alarm**: for the morning you're up before your alarm. A one-time alarm is switched off; a repeating alarm skips only that ring. Choose 30 minutes, 1 hour, 2 hours or Off under Settings › Alarms › Notice before an alarm. The notice doesn't wake the phone, so it costs no battery; an alarm with a sum to solve shows the notice without the Skip button. It has its own notification channel ("Upcoming alarms"), and the setting is part of settings backups.
+- **Tap the tab you're on to go back to the top** of Alarms, Clock, Timer or Stopwatch (the side rail in landscape does the same).
+
+### Fixed
+- **A snoozed alarm is no longer lost when the phone restarts.** Android forgets every set alarm on a restart, and ClockCtrl only set the regular alarms again, so an alarm you had snoozed never rang again. Snoozes are now saved: after a restart (also before the first unlock), an app update or a force stop, the snoozed alarm is set again for the same time and its "Snoozed until" notification is back. If the snooze time passed while the phone was off, the alarm rings right after the restart when it would still have been ringing, and shows as a missed alarm otherwise.
+- **Turning the phone no longer resets the page you're on.** On phones wide enough for the side rail in landscape, turning the phone went back to the Alarms tab and lost the scroll position and anything typed.
+- **A running stopwatch or clock no longer keeps working while the app is in the background.** The on-screen time kept updating up to 25 times a second with the app hidden (about a sixth of a processor core on the test phone); it now stops when the app isn't on screen and continues with the right time when you return. The stopwatch itself and its notification are unaffected.
+- **Stopwatch in landscape:** on a phone turned on its side the time and buttons filled the whole height and the laps couldn't be reached. They now scroll together there.
+- **Stopwatch with large text:** "Copy laps" and "Save as CSV" each stay on one line (the second moves under the first) instead of breaking in the middle of a word.
+- **Long texts in status chips and card headers** end in "…" instead of being cut off mid-letter, and the selected tab's name in the bar is shown whenever it fits (it could stay hidden after the bar had been narrow once).
+- **Landscape:** the labels in the side rail keep a margin and never run into the edge.
+
+### Changed
+- **The running stopwatch asks less of the phone.** Only the time itself is redrawn on each tick; the rest of the page is no longer laid out again 25 times a second.
+
+### Security and privacy
+- **The keyboard is asked not to learn** from what you type in ClockCtrl (alarm and timer names).
+- **Releases are signed with APK Signature Scheme v3** as well as v2 (same key, so it installs as a normal update), and every build now checks the app's permission list, its libraries against known vulnerabilities, and that the app writes nothing to the system log.
+
 ## v0.12.2 (2026-12-15)
 
 Checked on a phone with a debug build before this release was published: alarms (set, scheduled, deleted), timers and their notification, the stopwatch with laps, the world clock, rapid Back, the app being closed by Android in the background, large text and display size, landscape, light theme and every language.

@@ -90,6 +90,29 @@ data class Stopwatch(
     fun elapsed(now: Long = System.currentTimeMillis()): Long = accumulatedMs + if (running) (now - runningSince).coerceAtLeast(0) else 0
 }
 
+/**
+ * An alarm that was snoozed and will ring again at [until] (epoch ms). Saved, because Android forgets every set
+ * alarm when the phone restarts: without it a snoozed alarm would never ring again after a restart.
+ */
+@Serializable
+data class Snooze(val alarmId: Int, val until: Long, val label: String = "", val challenge: Int = 0) {
+    /**
+     * When to ring, looked at again at [now] (after a restart): at [until] when that is still ahead; in a moment
+     * when it passed no longer than [graceMs] ago (the alarm would still be ringing had the phone been on); null when
+     * it is older than that, which counts as a missed alarm.
+     */
+    fun ringAt(now: Long, graceMs: Long): Long? = when {
+        until > now -> until
+        now - until <= graceMs -> now + OVERDUE_DELAY_MS
+        else -> null
+    }
+
+    companion object {
+        /** An overdue snooze rings this long after the restart is noticed. */
+        const val OVERDUE_DELAY_MS = 3_000L
+    }
+}
+
 @Serializable
 data class ClockData(
     val alarms: List<Alarm> = emptyList(),
@@ -107,6 +130,10 @@ data class ClockData(
     /** Sound for finished timers: null is the phone's default alarm sound, "" is silent. */
     val timerRingtone: String? = null,
     val timerVibrate: Boolean = true,
+    /** Snoozed alarms that haven't rung again yet. */
+    val snoozes: List<Snooze> = emptyList(),
+    /** A quiet notice this many minutes before an alarm rings, with a button to skip it (0: none). */
+    val upcomingMinutes: Int = 120,
 )
 
 /**

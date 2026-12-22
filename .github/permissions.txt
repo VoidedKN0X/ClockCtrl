@@ -1,0 +1,13 @@
+# The permissions ClockCtrl's release APK asks for (checked in CI by .github/scripts/check-permissions.sh).
+# A change here needs a line in the README's permissions section too.
+android.permission.FOREGROUND_SERVICE  # work that keeps running with a visible notification
+android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK  # the kind of foreground service the app runs (media playback)
+android.permission.HIDE_OVERLAY_WINDOWS  # no floating windows of other apps over the lock and PIN screens
+android.permission.POST_NOTIFICATIONS  # showing the app's notifications
+android.permission.POST_PROMOTED_NOTIFICATIONS  # the live-progress notification (a running timer, a print job)
+android.permission.RECEIVE_BOOT_COMPLETED  # setting alarms, reminders and checks again after a restart
+android.permission.USE_BIOMETRIC  # fingerprint unlock of the app lock
+android.permission.USE_EXACT_ALARM  # alarms and reminders at the exact time
+android.permission.USE_FULL_SCREEN_INTENT  # showing a ringing alarm or call over the lock screen
+android.permission.VIBRATE  # haptic feedback and vibrating alerts
+android.permission.WAKE_LOCK  # finishing background work before the phone sleeps

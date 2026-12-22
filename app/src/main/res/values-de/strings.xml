@@ -120,6 +120,15 @@
     <string name="ch_timers_desc">Zeigt die Restzeit laufender Timer an</string>
     <string name="ch_stopwatch">Stoppuhr</string>
     <string name="ch_stopwatch_desc">Zeigt die Stoppuhr an, während sie läuft</string>
+    <string name="ch_upcoming">Anstehende Wecker</string>
+    <string name="ch_upcoming_desc">Ein stiller Hinweis, bevor ein Wecker klingelt, mit einer Taste zum Überspringen</string>
+    <string name="upcoming_title">Anstehender Wecker</string>
+    <string name="upcoming_text">Klingelt um %1$s</string>
+    <string name="upcoming_notice">Hinweis vor einem Wecker</string>
+    <string name="upcoming_off">Aus</string>
+    <string name="upcoming_before">%1$s vorher</string>
+    <string name="hour_one">1 Stunde</string>
+    <string name="hours_n">%1$d Stunden</string>
     <string name="ch_snoozed">Schlummernde Wecker</string>
     <string name="ch_snoozed_desc">Zeigt an, wann ein schlummernder Wecker wieder klingelt</string>
     <string name="ch_missed">Verpasste Wecker</string>

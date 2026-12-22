@@ -1,5 +1,8 @@
 package com.vknxworks.clockctrl.ui.alarms
 
+import com.vknxworks.clockctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.clockctrl.ui.nav.AlarmsRoute
+import androidx.compose.foundation.lazy.rememberLazyListState
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Intent
@@ -92,7 +95,9 @@ fun AlarmsScreen() {
                 actionLabel = stringResource(R.string.add_alarm), onAction = { nav.navigate(AlarmEditRoute()) },
             )
         } else {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 6.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val list = rememberLazyListState()
+            ScrollToTopOnReselect(AlarmsRoute, list)
+            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 6.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(data.alarms, key = { it.id }) { a ->
                     AlarmCard(a, firstDay(settings.weekStart), now, onClick = { nav.navigate(AlarmEditRoute(a.id)) }) { on ->
                         Scheduler.save(context, a.copy(enabled = on, skipUntil = 0L, date = if (on) a.date else null))

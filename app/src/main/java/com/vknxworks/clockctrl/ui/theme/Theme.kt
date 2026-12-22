@@ -299,7 +299,7 @@ fun ClockCtrlTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable (
             // Text and icons that don't name a colour take the theme's text colour. Without this they fall
             // back to Compose's default, black, on any screen that isn't inside a Surface (dark text on the
             // dark background). Surfaces and the Ctrl components still set their own colour for their fill.
-            CompositionLocalProvider(LocalContentColor provides palette.Text, content = content)
+            CompositionLocalProvider(LocalContentColor provides palette.Text, content = { NoKeyboardLearning(content) })
         }
     }
 }
@@ -320,3 +320,26 @@ private fun CtrlPalette.withTonal(t: Tonal) = copy(
     ProgressTrack = t.raised,
     OnAccent = t.onPrimary,
 )
+
+/**
+ * Asks the keyboard not to learn from anything typed in the app (EditorInfo's "no personalised learning" flag on
+ * every text field): what you type here don't come back later as suggestions in
+ * other apps and aren't synced by the keyboard's maker. Words the keyboard already knows are still suggested.
+ * It is a request: a keyboard can ignore it.
+ */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun NoKeyboardLearning(content: @Composable () -> Unit) {
+    androidx.compose.ui.platform.InterceptPlatformTextInput(
+        interceptor = { request, next ->
+            next.startInputMethod(
+                androidx.compose.ui.platform.PlatformTextInputMethodRequest { info ->
+                    request.createInputConnection(info).also {
+                        info.imeOptions = info.imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+                    }
+                },
+            )
+        },
+        content = content,
+    )
+}

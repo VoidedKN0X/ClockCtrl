@@ -15,6 +15,7 @@ class AlarmReceiver : BroadcastReceiver() {
             ACTION_RING -> RingService.start(context, RingService.ACTION_ALARM, id)
             ACTION_TIMER -> RingService.start(context, RingService.ACTION_TIMER, id)
             ACTION_SUNRISE -> Sunrise.begin(context, id)
+            ACTION_UPCOMING -> Upcoming.begin(context, id)
         }
     }
 
@@ -22,6 +23,7 @@ class AlarmReceiver : BroadcastReceiver() {
         const val ACTION_RING = "com.vknxworks.clockctrl.RING"
         const val ACTION_SUNRISE = "com.vknxworks.clockctrl.SUNRISE"
         const val ACTION_TIMER = "com.vknxworks.clockctrl.TIMER_DONE"
+        const val ACTION_UPCOMING = "com.vknxworks.clockctrl.UPCOMING"
         const val EXTRA_ID = "id"
     }
 }
@@ -38,9 +40,10 @@ class BootReceiver : BroadcastReceiver() {
             "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED",
             -> {
                 val pending = goAsync()
+                val restarted = intent.action == Intent.ACTION_LOCKED_BOOT_COMPLETED || intent.action == Intent.ACTION_BOOT_COMPLETED
                 Thread {
                     try {
-                        Scheduler.rescheduleAll(context)
+                        Scheduler.rescheduleAll(context, afterRestart = restarted)
                     } finally {
                         pending.finish()
                     }

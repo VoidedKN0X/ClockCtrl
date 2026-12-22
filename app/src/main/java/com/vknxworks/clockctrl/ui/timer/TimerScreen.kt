@@ -1,5 +1,8 @@
 package com.vknxworks.clockctrl.ui.timer
 
+import com.vknxworks.clockctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.clockctrl.ui.nav.TimersRoute
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -94,7 +97,9 @@ fun TimerScreen() {
                 adding = false
             })
         } else {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 6.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val list = rememberLazyListState()
+            ScrollToTopOnReselect(TimersRoute, list)
+            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 6.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(newestFirst, key = { it.id }) { t -> TimerCard(t, now, onRename = { renaming = t }) }
                 item { Spacer(Modifier.bottomClearance(0.dp)) }
             }
@@ -189,7 +194,9 @@ private fun TimerInput(onStart: (Long) -> Unit) {
     val s = padded.substring(4, 6).toInt()
     val totalMs = (h * 3600L + m * 60L + s) * 1000L
 
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter), horizontalAlignment = Alignment.CenterHorizontally) {
+    val page = rememberScrollState()
+    ScrollToTopOnReselect(TimersRoute, page)
+    Column(Modifier.fillMaxWidth().verticalScroll(page).padding(horizontal = Gutter), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.Bottom) {
             Part(padded.substring(0, 2), "h", digits.length > 4)
             Part(padded.substring(2, 4), "m", digits.length > 2)
