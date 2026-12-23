@@ -66,7 +66,7 @@ class ActionReceiver : BroadcastReceiver() {
             WATCH_RESUME -> Watch.start(context)
             WATCH_LAP -> Watch.lap(context)
             WATCH_RESET -> Watch.reset(context)
-            ALARM_SKIP -> Alarms.skipNext(context, id)
+            ALARM_SKIP -> Alarms.skipRing(context, id, intent.getLongExtra(EXTRA_RING_AT, 0L))
             SNOOZE_CANCEL -> {
                 Scheduler.cancelSnooze(context, id)
                 Notifications.cancelSnoozed(context, id)
@@ -84,6 +84,9 @@ class ActionReceiver : BroadcastReceiver() {
         const val WATCH_LAP = "com.vknxworks.clockctrl.WATCH_LAP"
         const val WATCH_RESET = "com.vknxworks.clockctrl.WATCH_RESET"
         const val ALARM_SKIP = "com.vknxworks.clockctrl.ALARM_SKIP"
+
+        /** The ring (epoch ms) an [ALARM_SKIP] button was shown for. */
+        const val EXTRA_RING_AT = "ring_at"
         const val SNOOZE_CANCEL = "com.vknxworks.clockctrl.SNOOZE_CANCEL"
     }
 }
@@ -92,13 +95,16 @@ class ActionReceiver : BroadcastReceiver() {
 object Alarms {
     /** Skip the next ring of an alarm (a one-time alarm switches off). */
     fun skipNext(context: Context, id: Int) {
-        val a = ClockStore.load(context).alarms.firstOrNull { it.id == id } ?: return
-        if (!a.repeating) {
-            Scheduler.save(context, a.copy(enabled = false, date = null))
-            return
-        }
-        val next = a.next() ?: return
-        Scheduler.save(context, a.copy(skipUntil = next.toInstant().toEpochMilli() + 60_000L))
+        ClockStore.load(context).alarms.firstOrNull { it.id == id }?.skipped()?.let { Scheduler.save(context, it) }
+    }
+
+    /**
+     * "Skip this alarm" on a notification or the sunrise page: skips the ring at [ringAt] it was shown for and no
+     * other. It can be tapped twice, or just as the alarm rings; skipping "the next one" then would silence the ring
+     * after it, a day later. A pending snooze is left alone too.
+     */
+    fun skipRing(context: Context, id: Int, ringAt: Long) {
+        ClockStore.load(context).alarms.firstOrNull { it.id == id }?.skipped(only = ringAt)?.let { Scheduler.save(context, it) }
     }
 }
 

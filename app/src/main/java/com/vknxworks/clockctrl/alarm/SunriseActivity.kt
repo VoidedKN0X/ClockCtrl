@@ -159,7 +159,7 @@ private fun SunriseScreen(alarmId: Int, startAt: Long, ringAt: Long, now: Long) 
 
     fun awake() {
         // Skips the ring this sunrise leads to (a one-time alarm switches off); the page then closes by itself.
-        Alarms.skipNext(context, alarmId)
+        Alarms.skipRing(context, alarmId, ringAt)
         activity?.finish()
     }
 

@@ -4,6 +4,15 @@ What changed in each ClockCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.13.3 (2026-12-23)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9 and made-up alarms: two quick taps on "Skip this alarm" for a daily alarm skipped the next day's ring as well in 0.13.2, and only the ring it was shown for in this version. A one-time alarm switches off, and a snoozed alarm rings again and keeps the next day's ring. Updating from 0.13.2 with the app lock on keeps the alarms.
+
+### Fixed
+- **"Skip this alarm" never skips the next day's alarm any more.** Tapping the button on an "upcoming alarm" notification twice also skipped the ring after it, and a tap just as the alarm rang could do the same. The button, also on the sunrise page, now only skips the ring it was shown for.
+
+If you tapped it twice before this update, open the alarm and check that it doesn't say the next ring is skipped.
+
 ## v0.13.2 (2026-12-22)
 
 Checked on a phone before this release was published: the running stopwatch next to the previous version (processor time over 15 seconds in a release-like build: 5.6 s before, 3.7 s now), and how it looks in four languages, light and dark, with large text and in landscape.

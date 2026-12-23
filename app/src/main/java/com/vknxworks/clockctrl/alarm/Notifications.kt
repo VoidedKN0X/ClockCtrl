@@ -88,9 +88,9 @@ object Notifications {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private fun broadcast(context: Context, action: String, id: Int, req: Int): PendingIntent = PendingIntent.getBroadcast(
+    private fun broadcast(context: Context, action: String, id: Int, req: Int, ringAt: Long = 0L): PendingIntent = PendingIntent.getBroadcast(
         context, req,
-        Intent(context, ActionReceiver::class.java).setAction(action).putExtra(AlarmReceiver.EXTRA_ID, id),
+        Intent(context, ActionReceiver::class.java).setAction(action).putExtra(AlarmReceiver.EXTRA_ID, id).putExtra(ActionReceiver.EXTRA_RING_AT, ringAt),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
@@ -156,7 +156,7 @@ object Notifications {
         if (takeOver) b.setFullScreenIntent(page, true)
         // Skipping from the notification would get round the dismiss sum; with one, skip on the page.
         if (alarm.challenge <= 0) {
-            b.addAction(act(context, R.string.sunrise_skip, broadcast(context, ActionReceiver.ALARM_SKIP, alarm.id, 8_000_000 + alarm.id)))
+            b.addAction(act(context, R.string.sunrise_skip, broadcast(context, ActionReceiver.ALARM_SKIP, alarm.id, 8_000_000 + alarm.id, ringAt)))
         }
         runCatching { nm.notify(ID_SUNRISE_BASE + alarm.id, b.build()) }
     }
@@ -288,7 +288,7 @@ object Notifications {
             .setTimeoutAfter((ringAt - System.currentTimeMillis()).coerceAtLeast(1000))
         // Skipping from here would get round the dismiss sum; with one, the notice only tells.
         if (alarm.challenge <= 0) {
-            b.addAction(act(context, R.string.sunrise_skip, broadcast(context, ActionReceiver.ALARM_SKIP, alarm.id, 9_000_000 + alarm.id)))
+            b.addAction(act(context, R.string.sunrise_skip, broadcast(context, ActionReceiver.ALARM_SKIP, alarm.id, 9_000_000 + alarm.id, ringAt)))
         }
         runCatching { nm.notify(ID_UPCOMING_BASE + alarm.id, b.build()) }
     }

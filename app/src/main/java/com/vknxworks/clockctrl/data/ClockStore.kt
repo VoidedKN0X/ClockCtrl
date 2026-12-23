@@ -55,6 +55,17 @@ data class Alarm(
         }
         return null
     }
+
+    /**
+     * This alarm with its next ring skipped (a one-time alarm switches off). With [only] (epoch ms), just when that
+     * ring is still the next one: null when it has rung, was skipped already, or the alarm was changed or switched off.
+     */
+    fun skipped(only: Long? = null, now: ZonedDateTime = ZonedDateTime.now()): Alarm? {
+        val next = next(now)?.toInstant()?.toEpochMilli()
+        if (only != null && (!enabled || next != only)) return null
+        if (!repeating) return copy(enabled = false, date = null)
+        return next?.let { copy(skipUntil = it + 60_000L) }
+    }
 }
 
 @Serializable
