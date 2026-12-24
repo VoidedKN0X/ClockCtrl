@@ -4,6 +4,18 @@ What changed in each ClockCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.13.4 (2026-12-24)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9: updating from 0.13.3 with the app lock on, the right PIN and a second start, in builds shrunk like the released ones. In a debug build: a wrong PIN, the page for a lost key, and the digits with the phone on its side. With stand-ins for the failing key, the finger on the sensor and the phone's screen lock: the key fails, the fingerprint opens the lock and a new PIN is chosen (a made-up city was still there afterwards); the reset when the fingerprint fails too; and the app closed, or ended while the new PIN was being saved, after which the old lock was still there and it could be done again. The old PIN was refused each time. Not tried here: a real fingerprint and a real screen lock.
+
+### Fixed
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. ClockCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again; your alarms, cities and settings stay. Without a fingerprint, the phone's screen lock lets you reset the lock and keep everything. If the secure storage only didn't answer, it says that instead, and it doesn't count as a wrong try.
+- With the phone on its side, the PIN digits are next to the dots instead of below the edge of the screen.
+
+### Security
+- New keys are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself at the next unlock with the PIN. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## v0.13.3 (2026-12-23)
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9 and made-up alarms: two quick taps on "Skip this alarm" for a daily alarm skipped the next day's ring as well in 0.13.2, and only the ring it was shown for in this version. A one-time alarm switches off, and a snoozed alarm rings again and keeps the next day's ring. Updating from 0.13.2 with the app lock on keeps the alarms.
