@@ -317,4 +317,10 @@
     <string name="alarms_not_saved">Je wijziging is niet opgeslagen</string>
     <string name="alarms_not_saved_body">De opslag van je telefoon is misschien vol. Een wekker die je net hebt gezet, gaat misschien niet af. Maak ruimte vrij en doe de wijziging opnieuw.</string>
     <string name="alarms_trouble_ok">OK</string>
+    <!-- The same in Dutch. -->
+    <string name="app_name">ClockCtrl</string>
+    <string name="source_subtitle">github.com/VoidedKN0X/ClockCtrl</string>
+    <string name="licence_subtitle">GNU General Public License v3.0</string>
+    <string name="about_footer">ClockCtrl %1$s · VKNXWorks</string>
+    <string name="label_lock_brand">VKNXWorks · Ctrl</string>
 </resources>
