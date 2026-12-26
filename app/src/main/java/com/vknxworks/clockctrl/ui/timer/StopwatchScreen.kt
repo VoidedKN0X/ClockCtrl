@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -84,6 +85,7 @@ import com.vknxworks.clockctrl.ui.theme.Gutter
 @Composable
 fun StopwatchScreen() {
     val context = LocalContext.current
+    val texts = LocalResources.current
     val data by ClockStore.data.collectAsStateWithLifecycle()
     val sw = data.stopwatch
     // Easter egg: stopping the stopwatch at exactly 10.00 seconds.
@@ -141,9 +143,9 @@ fun StopwatchScreen() {
         if (laps.isNotEmpty()) {
             androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = Gutter), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = {
-                    val text = Backups.lapsText(laps) { n -> context.getString(R.string.lap_n, n) }
+                    val text = Backups.lapsText(laps) { n -> texts.getString(R.string.lap_n, n) }
                     // Android shows its own "Copied" confirmation.
-                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.tab_stopwatch), text))
+                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(texts.getString(R.string.tab_stopwatch), text))
                 }) {
                     Icon(Icons.Outlined.ContentCopy, null, Modifier.size(18.dp), tint = CtrlColors.AccentText)
                     Spacer(Modifier.size(6.dp))

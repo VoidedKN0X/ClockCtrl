@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -83,6 +84,7 @@ import com.vknxworks.clockctrl.ui.theme.Gutter
 @Composable
 fun AlarmEditScreen(id: Int) {
     val context = LocalContext.current
+    val texts = LocalResources.current
     val c = context.container
     val nav = LocalNavigator.current
     val settings by c.settings.settings.collectAsStateWithLifecycle()
@@ -116,7 +118,7 @@ fun AlarmEditScreen(id: Int) {
         if (a.id < 0) a = a.copy(id = ClockStore.newId(context))
         Scheduler.save(context, a)
         a.next()?.let {
-            Toast.makeText(context, context.getString(R.string.alarm_rings, untilText(context, it.toInstant().toEpochMilli() - System.currentTimeMillis())), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, texts.getString(R.string.alarm_rings, untilText(context, it.toInstant().toEpochMilli() - System.currentTimeMillis())), Toast.LENGTH_SHORT).show()
         }
         nav.back()
     }

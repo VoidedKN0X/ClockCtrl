@@ -102,6 +102,7 @@ fun ClockScreen() {
         }
         item {
             // Pulse: the time here inside one glowing ring that fills as the hour goes by (or the minute, with seconds on).
+            val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
             val (time, ampm) = clockParts(context, local.hour, local.minute)
             PulseRingHero(
                 value = time + if (settings.showSeconds) ":%02d".format(local.second) else "",
@@ -109,10 +110,10 @@ fun ClockScreen() {
                 // Easter egg: at 13:37 the clock admits it's leet.
                 label = if (local.hour == 13 && local.minute == 37) stringResource(R.string.egg_leet) else cityName(ZoneId.systemDefault().id),
                 fraction = if (settings.showSeconds) local.second / 60f else local.minute / 60f,
-                line = local.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())),
+                line = local.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)),
                 sub = next?.let { (_, at) ->
                     val (t, ap) = clockParts(context, at.hour, at.minute)
-                    stringResource(R.string.next_alarm_at, at.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), t + (ap?.let { " $it" } ?: ""))
+                    stringResource(R.string.next_alarm_at, at.dayOfWeek.getDisplayName(TextStyle.SHORT, locale), t + (ap?.let { " $it" } ?: ""))
                 },
                 modifier = Modifier.padding(vertical = 4.dp),
             )
