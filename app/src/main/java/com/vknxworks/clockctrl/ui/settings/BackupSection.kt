@@ -65,8 +65,12 @@ fun BackupGroup() {
     /** [text]: made only now, from what is saved. Android may have started ClockCtrl anew while the place was being chosen. */
     fun saveTo(uri: Uri, text: suspend () -> String) {
         scope.launch {
+            val bytes = runCatching { text().toByteArray(Charsets.UTF_8) }.getOrNull()
+            if (bytes == null) {
+                withContext(Dispatchers.IO) { com.vknxworks.clockctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
+                return@launch toast(R.string.backup_save_failed)
+            }
             val ok = runCatching {
-                val bytes = text().toByteArray(Charsets.UTF_8)
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: error("no stream")
                 }
