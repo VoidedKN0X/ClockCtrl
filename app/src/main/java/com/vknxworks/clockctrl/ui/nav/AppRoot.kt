@@ -94,6 +94,10 @@ import com.vknxworks.clockctrl.ui.theme.CtrlColors
 
 @Composable
 fun AppRoot() {
+    val c = androidx.compose.ui.platform.LocalContext.current.container
+    if (com.vknxworks.clockctrl.ui.lock.AppLock.request == null) com.vknxworks.clockctrl.ui.components.SettingsNotice(c.settings.safe)
+    com.vknxworks.clockctrl.ui.components.NotSavedNotice(c.settings.notSaved)
+    if (com.vknxworks.clockctrl.ui.lock.AppLock.request == null) com.vknxworks.clockctrl.ui.components.ClockTroubleNotice()
     Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         MainScaffold()
     }

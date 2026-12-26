@@ -243,6 +243,19 @@
     <string name="lock_fingerprint_changed">Une empreinte a été ajoutée ou supprimée. Déverrouillez avec votre code PIN, puis réactivez le déverrouillage par empreinte.</string>
     <string name="lock_enter_pin">Saisissez votre code PIN</string>
     <string name="lock_pin_required">Saisissez votre code PIN. Il est demandé après un redémarrage et toutes les 72 heures.</string>
+    <string name="lock_saving">Enregistrement…</string>
+    <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
+    <string name="lock_erase_failed">Verrouillage toujours actif : tout n\'a pas été supprimé. Réessayez.</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer avec les réglages par défaut ?</string>
+    <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="setting_not_saved">Non enregistré : la mémoire est peut-être pleine.</string>
     <string name="lock_wrong_pin">Code PIN incorrect</string>
     <string name="lock_no_answer">Le stockage sécurisé du téléphone n\'a pas répondu, votre code PIN n\'a donc pas pu être vérifié. Cela ne compte pas comme une erreur. Réessayez dans un instant. Si cela se reproduit, redémarrez le téléphone.</string>
     <string name="lock_key_lost">Votre code PIN n\'est pas faux : ce téléphone ne peut plus utiliser la clé sécurisée qui se trouve derrière. Cela peut arriver après une mise à jour du téléphone. Tout ce qui est dans ClockCtrl est toujours là.</string>
@@ -301,4 +314,11 @@
     <!-- Easter eggs -->
     <string name="egg_leet">13:37 · leet 😎</string>
     <string name="egg_ten">Exactement 10,00 secondes 🥇</string>
+    <string name="alarms_rescued">Vérifiez vos alarmes</string>
+    <string name="alarms_rescued_body">Le fichier de vos alarmes était endommagé. ClockCtrl utilise sa deuxième copie : votre dernière modification peut manquer.</string>
+    <string name="alarms_unreadable">Vos alarmes ne peuvent pas être lues</string>
+    <string name="alarms_unreadable_body">Le fichier de vos alarmes, minuteurs et villes est endommagé, et sa deuxième copie aussi. Aucune alarme ne sonnera avant que vous ne la régliez de nouveau. Ce qui est endommagé est conservé.</string>
+    <string name="alarms_not_saved">Votre modification n\'est pas enregistrée</string>
+    <string name="alarms_not_saved_body">La mémoire de votre téléphone est peut-être pleine. Une alarme que vous venez de régler peut ne pas sonner. Libérez de l\'espace, puis refaites la modification.</string>
+    <string name="alarms_trouble_ok">OK</string>
 </resources>

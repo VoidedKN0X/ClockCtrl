@@ -247,4 +247,11 @@
     <!-- Easter eggs -->
     <string name="egg_leet">13:37 · leet 😎</string>
     <string name="egg_ten">Exactly 10.00 seconds 🥇</string>
+    <string name="alarms_rescued">Check your alarms</string>
+    <string name="alarms_rescued_body">The file with your alarms was damaged. ClockCtrl uses its second copy, so your last change may be missing.</string>
+    <string name="alarms_unreadable">Your alarms can\'t be read</string>
+    <string name="alarms_unreadable_body">The file with your alarms, timers and cities is damaged, and so is its second copy. No alarm rings until you set it again. What is damaged is kept.</string>
+    <string name="alarms_not_saved">Your change isn\'t saved</string>
+    <string name="alarms_not_saved_body">Your phone\'s storage may be full. An alarm you just set may not ring. Free up storage, then make the change again.</string>
+    <string name="alarms_trouble_ok">OK</string>
 </resources>

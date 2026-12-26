@@ -4,6 +4,25 @@ What changed in each ClockCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.13.5 (2026-12-26)
+
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
+### Fixed
+- **One damaged file no longer loses your alarms.** When the file with your alarms, timers and cities couldn't be read, ClockCtrl put it aside and went on without any alarm, and said nothing. The file is now saved in two places. If one is damaged, the other is used and ClockCtrl tells you to check your alarms. If both are, a notification and the app itself say that no alarm will ring until you set it again.
+- An alarm that can't be saved, for example because the phone's storage is full, says so.
+- **A damaged settings file no longer silently turns your settings back to the standard ones.** ClockCtrl now says that it can't read them, with "Try again" and "Start over", and changes nothing meanwhile. Until then "Hide in screenshots" and "Hide in recent apps" count as on, and the app locks at once when you leave it.
+- No export is written while the alarms or settings can't be read, and one made after Android ended ClockCtrl while you chose the place has your own settings in it, not the standard ones.
+- "Forgot PIN?" only turns the lock off when the settings are really deleted. When that fails, it says so and the lock stays on.
+- A setting that can't be saved, for example because the phone's storage is full, says so. Before, the switch only jumped back.
+- Turning the lock off is refused when the app locks at that same moment.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
+
+### Security
+- **A damaged lock file no longer opens the app.** Android reads such a file as an empty one, so ClockCtrl took it for "no app lock". The lock is now saved in two places with a checksum. If one is damaged, the other counts and your PIN keeps working. If both are, the app stays locked.
+
 ## v0.13.4 (2026-12-24)
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9: updating from 0.13.3 with the app lock on, the right PIN and a second start, in builds shrunk like the released ones. In a debug build: a wrong PIN, the page for a lost key, and the digits with the phone on its side. With stand-ins for the failing key, the finger on the sensor and the phone's screen lock: the key fails, the fingerprint opens the lock and a new PIN is chosen (a made-up city was still there afterwards); the reset when the fingerprint fails too; and the app closed, or ended while the new PIN was being saved, after which the old lock was still there and it could be done again. The old PIN was refused each time. Not tried here: a real fingerprint and a real screen lock.

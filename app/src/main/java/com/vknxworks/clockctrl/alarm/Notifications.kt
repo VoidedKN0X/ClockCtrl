@@ -12,6 +12,7 @@ import android.text.format.DateFormat
 import com.vknxworks.clockctrl.MainActivity
 import com.vknxworks.clockctrl.R
 import com.vknxworks.clockctrl.data.ClockData
+import com.vknxworks.clockctrl.data.ClockStore
 import com.vknxworks.clockctrl.data.Stopwatch
 
 /** ClockCtrl's notifications. Everything is local; nothing is sent anywhere. */
@@ -19,6 +20,7 @@ object Notifications {
     const val ID_RING = 1
     private const val ID_STOPWATCH = 2
     private const val ID_MISSED = 3
+    private const val ID_TROUBLE = 4
     private const val ID_TIMER_BASE = 10_000
     private const val ID_SNOOZE_BASE = 20_000
     private const val ID_SUNRISE_BASE = 30_000
@@ -312,6 +314,23 @@ object Notifications {
             .setAutoCancel(true)
             .build()
         runCatching { nm.notify(ID_MISSED, n) }
+    }
+
+    /** The file with the alarms was damaged. Said here too: whoever doesn't open ClockCtrl would only notice when nothing rings. */
+    fun trouble(context: Context, what: ClockStore.Trouble) {
+        if (what == ClockStore.Trouble.NOT_SAVED) return
+        channels(context)
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        val text = context.getString(if (what == ClockStore.Trouble.RESCUED) R.string.alarms_rescued_body else R.string.alarms_unreadable_body)
+        val n = Notification.Builder(context, CH_MISSED)
+            .setSmallIcon(R.drawable.ic_stat_alarm)
+            .setContentTitle(context.getString(if (what == ClockStore.Trouble.RESCUED) R.string.alarms_rescued else R.string.alarms_unreadable))
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentIntent(open(context, MainActivity.ACTION_SHOW_ALARMS, 302))
+            .setAutoCancel(true)
+            .build()
+        runCatching { nm.notify(ID_TROUBLE, n) }
     }
 }
 

@@ -1,13 +1,13 @@
 package com.vknxworks.clockctrl.data
 
 import android.content.Context
-import android.util.AtomicFile
+import com.vknxworks.clockctrl.alarm.Notifications
+import com.vknxworks.clockctrl.data.crypto.LastGood
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.io.FileNotFoundException
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -149,7 +149,8 @@ data class ClockData(
 
 /**
  * Alarms, timers, the stopwatch and world clock, in one JSON file in device-protected storage: alarms must be
- * readable right after a restart, before the phone is unlocked for the first time.
+ * readable right after a restart, before the phone is unlocked for the first time. Kept twice ([LastGood]): with one
+ * damaged file the alarms would be gone, and nobody would know until they didn't ring.
  */
 object ClockStore {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -158,17 +159,47 @@ object ClockStore {
     @Volatile private var loaded = false
     private val lock = Any()
 
-    private fun file(context: Context): AtomicFile {
+    /** What you have to know about the file. */
+    enum class Trouble {
+        /** The file was damaged; its second copy is used. The last change may be missing. */
+        RESCUED,
+
+        /** Neither can be read: no alarms, until they are set again. What is damaged is kept. */
+        UNREADABLE,
+
+        /** The last change isn't on the disk. */
+        NOT_SAVED,
+    }
+
+    private val _trouble = MutableStateFlow<Trouble?>(null)
+    val trouble: StateFlow<Trouble?> = _trouble
+
+    /** You have read it. */
+    fun dismissTrouble() {
+        _trouble.value = null
+    }
+
+    /** The alarms couldn't be read and nothing was saved since: what is there now is not what you had, also once you know it. */
+    @Volatile var unreadable = false
+        private set
+
+    @Volatile private var kept: LastGood? = null
+
+    private fun kept(context: Context): LastGood = kept ?: run {
         val dp = context.applicationContext.createDeviceProtectedStorageContext()
-        return AtomicFile(File(dp.filesDir, "clock.json"))
+        LastGood(File(dp.filesDir, FILE), File(dp.noBackupFilesDir, FILE), ::good).also { kept = it }
     }
 
     fun load(context: Context): ClockData {
         if (loaded) return _data.value
         synchronized(lock) {
             if (!loaded) {
-                _data.value = readOrSetAside(file(context).baseFile, System.currentTimeMillis())
+                val (data, trouble) = read(kept(context))
+                _data.value = data
+                _trouble.value = trouble
+                unreadable = trouble == Trouble.UNREADABLE
                 loaded = true
+                if (trouble != null) runCatching { Notifications.trouble(context.applicationContext, trouble) }
             }
         }
         return _data.value
@@ -214,51 +245,34 @@ object ClockStore {
 
     /** Writes [data] to the file. Call with [lock] held. */
     private fun write(context: Context, data: ClockData) {
-        val f = file(context)
-        val out = runCatching { f.startWrite() }.getOrNull()
-        if (out != null) {
-            try {
-                out.write(json.encodeToString(ClockData.serializer(), data).toByteArray(Charsets.UTF_8))
-                f.finishWrite(out)
-            } catch (e: Exception) {
-                f.failWrite(out)
-            }
-        }
+        val saved = runCatching { kept(context).write(json.encodeToString(ClockData.serializer(), data).toByteArray(Charsets.UTF_8)) }.getOrDefault(false)
+        if (saved) unreadable = false
+        if (!saved) _trouble.compareAndSet(null, Trouble.NOT_SAVED) else _trouble.compareAndSet(Trouble.NOT_SAVED, null)
     }
 
     /** Turns the file's bytes into data; throws when they aren't a valid ClockCtrl file. */
     internal fun decode(bytes: ByteArray): ClockData = json.decodeFromString<ClockData>(String(bytes, Charsets.UTF_8))
 
+    private fun good(bytes: ByteArray): Boolean = runCatching { decode(bytes) }.isSuccess
+
     /**
-     * Reads [base] (the clock.json behind the AtomicFile). A missing file is normal (first start) and gives empty
-     * data. A file that is there but can't be read or decoded is never written over: it is renamed to
-     * `clock.unreadable-<now>.json` next to it first, so the alarms in it can still be recovered by hand, and the
-     * app carries on with empty data. Call with [lock] held (or from a test).
+     * The saved data, and what was wrong. "Can't be read" is never "no alarms": the file stays, and the next change puts it
+     * aside (`clock.json.unreadable-<time>`) before it writes. Call with [lock] held (or from a test).
      */
-    internal fun readOrSetAside(base: File, now: Long): ClockData {
-        val f = AtomicFile(base)
-        val bytes = try {
-            f.readFully()
-        } catch (e: FileNotFoundException) {
-            return ClockData()
-        } catch (e: Exception) {
-            setAside(base, now)
-            return ClockData()
-        }
-        return try {
-            decode(bytes)
-        } catch (e: Exception) {
-            setAside(base, now)
-            ClockData()
+    internal fun read(kept: LastGood): Pair<ClockData, Trouble?> {
+        val found = kept.read()
+        val data = found.bytes?.let(::decode) ?: ClockData()
+        return data to when (found.state) {
+            // In its place again at once, or the next damage would find only one.
+            LastGood.State.RESCUED -> Trouble.RESCUED.also { kept.write(found.bytes!!) }
+            LastGood.State.UNREADABLE -> Trouble.UNREADABLE
+            else -> null
         }
     }
 
-    /** Moves an unreadable clock.json out of the way. Returns the new file, or null when there was nothing to move or it failed. */
-    internal fun setAside(base: File, now: Long): File? {
-        if (!base.exists()) return null
-        val target = File(base.parentFile, "clock.unreadable-$now.json")
-        return if (runCatching { base.renameTo(target) }.getOrDefault(false)) target else null
-    }
+    internal fun kept(file: File, copy: File) = LastGood(file, copy, ::good)
+
+    private const val FILE = "clock.json"
 
     fun newId(context: Context): Int {
         var id = 0

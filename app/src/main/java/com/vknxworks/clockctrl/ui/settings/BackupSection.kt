@@ -30,6 +30,7 @@ import com.vknxworks.clockctrl.container
 import com.vknxworks.clockctrl.data.AlarmsBackup
 import com.vknxworks.clockctrl.data.BackupFormatException
 import com.vknxworks.clockctrl.data.Backups
+import com.vknxworks.clockctrl.data.ClockData
 import com.vknxworks.clockctrl.data.ClockStore
 import com.vknxworks.clockctrl.data.SettingsBackup
 import com.vknxworks.clockctrl.data.settings.WeekStart
@@ -61,11 +62,13 @@ fun BackupGroup() {
 
     fun toast(id: Int) = Toast.makeText(context, id, Toast.LENGTH_LONG).show()
 
-    fun saveTo(uri: Uri, text: String) {
+    /** [text]: made only now, from what is saved. Android may have started ClockCtrl anew while the place was being chosen. */
+    fun saveTo(uri: Uri, text: suspend () -> String) {
         scope.launch {
             val ok = runCatching {
+                val bytes = text().toByteArray(Charsets.UTF_8)
                 withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
+                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: error("no stream")
                 }
             }.isSuccess
             toast(if (ok) R.string.backup_saved else R.string.backup_save_failed)
@@ -82,17 +85,16 @@ fun BackupGroup() {
     fun failed(e: Throwable) = toast(if (e is BackupFormatException && e.newer) R.string.backup_too_new else R.string.backup_not_valid)
 
     val exportAlarms = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
-        if (uri != null) saveTo(uri, Backups.exportAlarms(ClockStore.data.value.alarms, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString()))
+        if (uri != null) saveTo(uri) { Backups.exportAlarms(savedAlarms(context).alarms, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString()) }
     }
     val importAlarms = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) readFrom(uri) { text -> runCatching { Backups.parseAlarms(text) }.onSuccess { pendingAlarms = it }.onFailure(::failed) }
     }
     val exportSettings = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val s = c.settings.settings.value
-        val d = ClockStore.data.value
-        saveTo(
-            uri,
+        saveTo(uri) {
+            val s = c.settings.known() ?: error("the settings can't be read")
+            val d = savedAlarms(context)
             Backups.exportSettings(
                 SettingsBackup(
                     appVersion = BuildConfig.VERSION_NAME,
@@ -108,8 +110,8 @@ fun BackupGroup() {
                     timerVibrate = d.timerVibrate,
                     cities = d.cities,
                 ),
-            ),
-        )
+            )
+        }
     }
     val importSettings = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) readFrom(uri) { text -> runCatching { Backups.parseSettings(text) }.onSuccess { pendingSettings = it }.onFailure(::failed) }
@@ -192,7 +194,7 @@ fun BackupGroup() {
                                 // The notice before an alarm may have changed: its triggers follow.
                                 com.vknxworks.clockctrl.alarm.Scheduler.rescheduleAll(context.applicationContext)
                             }
-                            c.settings.update { cur ->
+                            val saved = c.settings.update { cur ->
                                 cur.copy(
                                     weekStart = b.weekStart?.let { n -> WeekStart.entries.firstOrNull { it.name == n } } ?: cur.weekStart,
                                     showSeconds = b.showSeconds ?: cur.showSeconds,
@@ -201,6 +203,7 @@ fun BackupGroup() {
                                     hideRecents = cur.hideRecents || b.hideRecents == true,
                                 )
                             }
+                            check(saved) { "the settings weren't saved" }
                         }.isSuccess
                         toast(if (ok) R.string.backup_restored else R.string.backup_restore_failed)
                     }
@@ -222,6 +225,13 @@ private suspend fun importAlarmsNow(context: Context, b: AlarmsBackup, replace: 
     ClockStore.update(context) { d -> first = d.nextId; d.copy(nextId = d.nextId + b.alarms.size) }
     val alarms = Backups.toAlarms(b, first, LocalDate.now()) { uri -> canPlay(context, uri) }
     alarms.forEach { Scheduler.save(context, it) }
+}
+
+/** What a file is made from. Not while the alarms can't be read: a file without them would say "saved". */
+private fun savedAlarms(context: Context): ClockData {
+    val d = ClockStore.load(context)
+    check(!ClockStore.unreadable) { "the alarms can't be read" }
+    return d
 }
 
 /** Whether a ringtone from another phone can be opened here. */

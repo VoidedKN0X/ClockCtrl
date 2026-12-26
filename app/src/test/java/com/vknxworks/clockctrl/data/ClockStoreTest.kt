@@ -2,7 +2,6 @@ package com.vknxworks.clockctrl.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -69,27 +68,42 @@ class ClockStoreTest {
         }
     }
 
-    @Test fun setAsideKeepsTheUnreadableFile() {
+    private fun <T> inFolder(block: (File, File) -> T): T {
         val dir = Files.createTempDirectory("clock").toFile()
-        try {
-            val base = File(dir, "clock.json").apply { writeText("damaged") }
-            val moved = ClockStore.setAside(base, 1234L)
-            assertNotNull(moved)
-            assertEquals("clock.unreadable-1234.json", moved!!.name)
-            assertEquals("damaged", moved.readText())
-            assertFalse(base.exists())
-        } finally {
-            dir.deleteRecursively()
-        }
+        return try { block(File(dir, "clock.json"), File(dir, "copy/clock.json")) } finally { dir.deleteRecursively() }
     }
 
-    @Test fun setAsideWithNoFileDoesNothing() {
-        val dir = Files.createTempDirectory("clock").toFile()
-        try {
-            assertNull(ClockStore.setAside(File(dir, "clock.json"), 1L))
-            assertEquals(0, dir.listFiles()!!.size)
-        } finally {
-            dir.deleteRecursively()
+    private val one = """{"alarms":[{"id":1,"hour":7,"minute":30}],"nextId":2}"""
+
+    @Test fun aFirstStartIsNoTrouble() = inFolder { file, copy ->
+        assertEquals(ClockData() to null, ClockStore.read(ClockStore.kept(file, copy)))
+    }
+
+    @Test fun oneDamagedFileLosesNoAlarm() = inFolder { file, copy ->
+        file.writeText(one)
+        // The file of an earlier version gets its second copy at the first start.
+        assertEquals(null, ClockStore.read(ClockStore.kept(file, copy)).second)
+        for (damage in listOf("", one.dropLast(9), "\u0000\u0000\u0000")) {
+            file.writeText(damage)
+            val (data, trouble) = ClockStore.read(ClockStore.kept(file, copy))
+            assertEquals(ClockStore.Trouble.RESCUED, trouble)
+            assertEquals(7, data.alarms.single().hour)
+            // Healed: the next start has nothing to say, and what was damaged is kept.
+            assertEquals(null, ClockStore.read(ClockStore.kept(file, copy)).second)
         }
+        assertEquals(3, file.parentFile!!.listFiles()!!.count { ".unreadable-" in it.name })
+    }
+
+    @Test fun bothDamagedIsNotTheSameAsNoAlarms() = inFolder { file, copy ->
+        file.writeText("damaged")
+        copy.parentFile!!.mkdirs()
+        copy.writeText("also")
+        val kept = ClockStore.kept(file, copy)
+        assertEquals(ClockData() to ClockStore.Trouble.UNREADABLE, ClockStore.read(kept))
+        // Nothing is written over it; the next change puts it aside.
+        assertEquals("damaged", file.readText())
+        assertTrue(kept.write(one.toByteArray()))
+        assertTrue(file.parentFile!!.listFiles()!!.filter { ".unreadable-" in it.name }.map { it.readText() }.toSet() == setOf("damaged", "also"))
+        assertEquals(null, ClockStore.read(ClockStore.kept(file, copy)).second)
     }
 }

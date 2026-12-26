@@ -3,7 +3,6 @@ package com.vknxworks.clockctrl
 import android.content.Context
 import com.vknxworks.clockctrl.data.Alarm
 import com.vknxworks.clockctrl.data.lock.LockVault
-import com.vknxworks.clockctrl.data.settings.AppSettings
 import com.vknxworks.clockctrl.data.settings.SettingsRepository
 import com.vknxworks.clockctrl.ui.lock.AppLock
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -34,9 +33,8 @@ class AppContainer(val context: Context) {
         withContext(Dispatchers.Default) { vault.setUp(pin) }
     }
 
-    fun disableLock() {
-        vault.disable()
-    }
+    /** After the PIN was confirmed. Nothing is sealed with the lock here. Throws, still on, when it can't or the app locked. */
+    fun disableLock() = vault.turnOff()
 
     /**
      * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot
@@ -48,11 +46,18 @@ class AppContainer(val context: Context) {
     /**
      * "Forgot PIN?": the PIN can't be recovered. Your alarms keep ringing (a reset must never make you oversleep);
      * ClockCtrl's app settings are reset and the lock turned off.
+     * False: something couldn't be deleted or saved, and the lock stays on; it can be done again.
      */
-    suspend fun forgetEverything() {
-        settings.update { AppSettings() }
-        vault.disable()
+    suspend fun forgetEverything(): Boolean {
+        // The lock last; when that can't be saved it stays on.
+        try {
+            settings.safe.wipe()
+            vault.disable()
+        } catch (_: java.io.IOException) {
+            return false
+        }
         AppLock.markUnlocked()
+        return true
     }
 
     fun onLocked() {
