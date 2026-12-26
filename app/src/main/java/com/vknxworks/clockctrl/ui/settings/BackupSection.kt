@@ -207,7 +207,8 @@ fun BackupGroup() {
                                     hideRecents = cur.hideRecents || b.hideRecents == true,
                                 )
                             }
-                            check(saved) { "the settings weren't saved" }
+                            // What couldn't be saved says so itself.
+                            if (!saved) return@launch
                         }.isSuccess
                         toast(if (ok) R.string.backup_restored else R.string.backup_restore_failed)
                     }
