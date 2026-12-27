@@ -179,6 +179,11 @@ object ClockStore {
         _trouble.value = null
     }
 
+    /** Whether the last change is on the disk. */
+    @Volatile
+    var lastSaved = true
+        private set
+
     /** The alarms couldn't be read and nothing was saved since: what is there now is not what you had, also once you know it. */
     @Volatile var unreadable = false
         private set
@@ -246,6 +251,7 @@ object ClockStore {
     /** Writes [data] to the file. Call with [lock] held. */
     private fun write(context: Context, data: ClockData) {
         val saved = runCatching { kept(context).write(json.encodeToString(ClockData.serializer(), data).toByteArray(Charsets.UTF_8)) }.getOrDefault(false)
+        lastSaved = saved
         if (saved) unreadable = false
         if (!saved) _trouble.compareAndSet(null, Trouble.NOT_SAVED) else _trouble.compareAndSet(Trouble.NOT_SAVED, null)
     }

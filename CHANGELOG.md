@@ -4,7 +4,9 @@ What changed in each ClockCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v0.13.5 (2026-12-26)
+## v0.13.5 (2026-12-27)
+
+Checked before this release was published, with made-up, silent alarms. On a Samsung Galaxy S9 with a build like the released one: updated from 0.13.4 with the app lock on, alarms of every kind, a snoozed one, a timer and a stopwatch with laps; all were kept without opening ClockCtrl, an alarm rang on time after Android had ended it, and a wrong PIN was refused; every page was opened; "Forgot PIN?" turned the lock off and kept the alarms. The laps, the alarms and the settings were each saved to a file, and the alarms and settings taken back from it. On an Android emulator, which plays no sound: the same files, also after Android had ended ClockCtrl behind the page for choosing the place; with settings that can't be read no file was written, and an earlier one stayed as it was; files taken back while nothing could be saved: ClockCtrl said so, and nothing was lost; the file with the alarms damaged while ClockCtrl was closed, also with a restart after it: the alarm rang from the second copy before the phone was unlocked for the first time, and ClockCtrl said to check the alarms; both copies damaged: a notification said so before the first unlock, and nothing was lost silently; alarms that couldn't be saved; the lock file and its copy damaged; damaged settings with "Try again" and "Start over", and no export written from them; a pretended fingerprint in Android's own prompt; and "Forgot PIN?" with a real screen lock, which changed nothing until the screen lock was given. **Not tried:** a real finger, "Forgot PIN?" on a phone with a screen lock, a phone with full storage, and a loud alarm with this version.
 
 ### Changed
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.

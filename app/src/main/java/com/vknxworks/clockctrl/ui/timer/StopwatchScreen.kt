@@ -24,7 +24,6 @@ import androidx.compose.foundation.background
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.rememberCoroutineScope
 import com.vknxworks.clockctrl.data.Backups
 import com.vknxworks.clockctrl.ui.lock.AppLock
 import kotlinx.coroutines.Dispatchers
@@ -71,6 +70,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.clockctrl.R
 import com.vknxworks.clockctrl.alarm.Watch
 import com.vknxworks.clockctrl.alarm.formatMs
+import com.vknxworks.clockctrl.container
 import com.vknxworks.clockctrl.data.ClockStore
 import com.vknxworks.clockctrl.data.Stopwatch
 import com.vknxworks.clockctrl.ui.common.rememberNow
@@ -100,18 +100,23 @@ fun StopwatchScreen() {
     val best = remember(lapTimes) { if (lapTimes.size > 1) lapTimes.indexOf(lapTimes.min()) else -1 }
     val worst = remember(lapTimes) { if (lapTimes.size > 1) lapTimes.indexOf(lapTimes.max()) else -1 }
     val ordered = remember(lapTimes) { lapTimes.withIndex().reversed() }
-    val scope = rememberCoroutineScope()
     val header = listOf(stringResource(R.string.laps_col_lap), stringResource(R.string.laps_col_time), stringResource(R.string.laps_col_total))
     // Lap export: the laps as a CSV file in a place you pick.
     val saveLaps = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val text = Backups.lapsCsv(laps, header)
-        scope.launch {
+        val app = context.applicationContext
+        app.container.appScope.launch(Dispatchers.Main) {
             val ok = runCatching {
                 withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
+                    // Read now: the stopwatch may have been reset from its notification, or can't be read after a new start.
+                    val saved = ClockStore.load(app).stopwatch.laps
+                    if (saved.isEmpty()) error("no laps")
+                    val text = Backups.lapsCsv(saved, header)
+                    com.vknxworks.clockctrl.data.ChosenFile.write(app.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }
             }.isSuccess
+            // Nothing got as far as the file: a new one is still empty then.
+            if (!ok) withContext(Dispatchers.IO) { com.vknxworks.clockctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
             Toast.makeText(context, if (ok) R.string.laps_saved else R.string.laps_save_failed, Toast.LENGTH_LONG).show()
         }
     }

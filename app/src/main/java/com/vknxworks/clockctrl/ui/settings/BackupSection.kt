@@ -64,7 +64,8 @@ fun BackupGroup() {
 
     /** [text]: made only now, from what is saved. Android may have started ClockCtrl anew while the place was being chosen. */
     fun saveTo(uri: Uri, text: suspend () -> String) {
-        scope.launch {
+        // In the app's scope: the lock, or leaving Settings, doesn't cut the file short.
+        c.appScope.launch(Dispatchers.Main) {
             val bytes = runCatching { text().toByteArray(Charsets.UTF_8) }.getOrNull()
             if (bytes == null) {
                 withContext(Dispatchers.IO) { com.vknxworks.clockctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
@@ -72,7 +73,7 @@ fun BackupGroup() {
             }
             val ok = runCatching {
                 withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: error("no stream")
+                    com.vknxworks.clockctrl.data.ChosenFile.write(context.contentResolver, uri) { it.write(bytes) }
                 }
             }.isSuccess
             toast(if (ok) R.string.backup_saved else R.string.backup_save_failed)
@@ -164,12 +165,12 @@ fun BackupGroup() {
             confirmButton = {
                 TextButton(onClick = {
                     pendingAlarms = null
-                    scope.launch { importAlarmsNow(context, b, replace = false); toast(R.string.backup_alarms_added) }
+                    scope.launch { importAlarmsNow(context, b, replace = false); if (ClockStore.lastSaved) toast(R.string.backup_alarms_added) }
                 }) { Text(stringResource(R.string.backup_add)) }
                 if (here > 0) {
                     TextButton(onClick = {
                         pendingAlarms = null
-                        scope.launch { importAlarmsNow(context, b, replace = true); toast(R.string.backup_alarms_replaced) }
+                        scope.launch { importAlarmsNow(context, b, replace = true); if (ClockStore.lastSaved) toast(R.string.backup_alarms_replaced) }
                     }) { Text(stringResource(R.string.backup_replace), color = CtrlColors.Error) }
                 }
             },
@@ -208,7 +209,7 @@ fun BackupGroup() {
                                 )
                             }
                             // What couldn't be saved says so itself.
-                            if (!saved) return@launch
+                            if (!saved || !ClockStore.lastSaved) return@launch
                         }.isSuccess
                         toast(if (ok) R.string.backup_restored else R.string.backup_restore_failed)
                     }
