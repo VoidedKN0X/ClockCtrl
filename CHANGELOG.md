@@ -62,7 +62,7 @@ Checked on a spare test phone before this release was published: update over 0.1
 
 ### Fixed
 - **The ringing screen in landscape.** With the phone on its side the Snooze and Dismiss buttons were squashed until their names were gone. The time is now on one side and the two buttons, full size, on the other. The buttons always get their room first, also with very large text or a long label.
-- **The stopwatch uses about half the battery it did while it's on screen.** Every tick made the floating tab bar blur the page again; now the bar only does that when something behind it changes. Running timers are drawn again once a second instead of four times.
+- **The stopwatch uses about half the processor time it did while it's on screen.** Every tick made the floating tab bar blur the page again; now the bar only does that when something behind it changes. Running timers are drawn again once a second instead of four times.
 - **A new lap stays in view.** With the lap list at its top, a new lap went in just above the visible part.
 - **Button names at very large text:** "Réinitialiser" and "Reprendre" beside each other are no longer cut, and long page titles take a second line.
 - **Landscape with large text:** the tabs in the side rail scroll when they don't all fit, instead of being squeezed into each other.
