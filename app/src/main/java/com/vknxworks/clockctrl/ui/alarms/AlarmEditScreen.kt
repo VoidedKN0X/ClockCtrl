@@ -18,15 +18,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material.icons.outlined.Vibration
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Text
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,8 +45,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -52,9 +56,6 @@ import com.vknxworks.clockctrl.alarm.Alarms
 import com.vknxworks.clockctrl.alarm.Level
 import com.vknxworks.clockctrl.alarm.Scheduler
 import com.vknxworks.clockctrl.alarm.SunriseMath
-import com.vknxworks.clockctrl.ui.components.GroupChoice
-import androidx.compose.material.icons.outlined.Calculate
-import androidx.compose.material.icons.outlined.WbSunny
 import com.vknxworks.clockctrl.container
 import com.vknxworks.clockctrl.data.Alarm
 import com.vknxworks.clockctrl.data.ClockStore
@@ -70,6 +71,7 @@ import com.vknxworks.clockctrl.ui.components.ConfirmDialog
 import com.vknxworks.clockctrl.ui.components.CtrlSquareButton
 import com.vknxworks.clockctrl.ui.components.CtrlTextField
 import com.vknxworks.clockctrl.ui.components.Group
+import com.vknxworks.clockctrl.ui.components.GroupChoice
 import com.vknxworks.clockctrl.ui.components.GroupRow
 import com.vknxworks.clockctrl.ui.components.GroupSwitch
 import com.vknxworks.clockctrl.ui.components.ScreenTopBar
@@ -133,24 +135,24 @@ fun AlarmEditScreen(id: Int) {
         )
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding().padding(bottom = 24.dp)) {
             Box(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp), contentAlignment = Alignment.Center) {
-                TimePicker(
-                    state = time,
-                    colors = TimePickerDefaults.colors(
-                        clockDialColor = CtrlColors.Surface,
-                        selectorColor = CtrlColors.Accent,
-                        containerColor = CtrlColors.Surface,
-                        clockDialSelectedContentColor = CtrlColors.OnAccent,
-                        clockDialUnselectedContentColor = CtrlColors.Text,
-                        periodSelectorSelectedContainerColor = CtrlColors.Accent,
-                        periodSelectorSelectedContentColor = CtrlColors.OnAccent,
-                        periodSelectorUnselectedContentColor = CtrlColors.Text,
-                        periodSelectorBorderColor = CtrlColors.ControlOutline,
-                        timeSelectorSelectedContainerColor = CtrlColors.Accent,
-                        timeSelectorSelectedContentColor = CtrlColors.OnAccent,
-                        timeSelectorUnselectedContainerColor = CtrlColors.Surface,
-                        timeSelectorUnselectedContentColor = CtrlColors.Text,
-                    ),
+                val colors = TimePickerDefaults.colors(
+                    clockDialColor = CtrlColors.Surface,
+                    selectorColor = CtrlColors.Accent,
+                    containerColor = CtrlColors.Surface,
+                    clockDialSelectedContentColor = CtrlColors.OnAccent,
+                    clockDialUnselectedContentColor = CtrlColors.Text,
+                    periodSelectorSelectedContainerColor = CtrlColors.Accent,
+                    periodSelectorSelectedContentColor = CtrlColors.OnAccent,
+                    periodSelectorUnselectedContentColor = CtrlColors.Text,
+                    periodSelectorBorderColor = CtrlColors.ControlOutline,
+                    timeSelectorSelectedContainerColor = CtrlColors.Accent,
+                    timeSelectorSelectedContentColor = CtrlColors.OnAccent,
+                    timeSelectorUnselectedContainerColor = CtrlColors.Surface,
+                    timeSelectorUnselectedContentColor = CtrlColors.Text,
                 )
+                // A clock doesn't fit a low window (a phone on its side), and a swipe on it turns its hand instead of the page: there the time is typed.
+                val low = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+                if (low) TimeInput(time, colors = colors) else TimePicker(time, colors = colors, layoutType = TimePickerLayoutType.Vertical)
             }
 
             Column(Modifier.padding(horizontal = Gutter, vertical = 8.dp)) {
