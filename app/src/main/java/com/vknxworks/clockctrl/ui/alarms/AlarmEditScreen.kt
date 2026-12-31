@@ -133,7 +133,7 @@ fun AlarmEditScreen(id: Int) {
                 CtrlSquareButton(Icons.Outlined.Check, stringResource(R.string.save), onClick = ::save, tint = CtrlColors.AccentText)
             },
         )
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding().padding(bottom = 24.dp)) {
+        Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
             Box(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp), contentAlignment = Alignment.Center) {
                 val colors = TimePickerDefaults.colors(
                     clockDialColor = CtrlColors.Surface,
