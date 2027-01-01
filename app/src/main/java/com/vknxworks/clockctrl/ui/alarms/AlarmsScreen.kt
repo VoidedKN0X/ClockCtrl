@@ -1,5 +1,6 @@
 package com.vknxworks.clockctrl.ui.alarms
 
+import com.vknxworks.clockctrl.ui.components.textLines
 import com.vknxworks.clockctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.clockctrl.ui.nav.AlarmsRoute
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -100,7 +101,7 @@ fun AlarmsScreen() {
             LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 6.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(data.alarms, key = { it.id }) { a ->
                     AlarmCard(a, firstDay(settings.weekStart), now, onClick = { nav.navigate(AlarmEditRoute(a.id)) }) { on ->
-                        Scheduler.save(context, a.copy(enabled = on, skipUntil = 0L, date = if (on) a.date else null))
+                        Scheduler.save(context, a.copy(enabled = on, skipUntil = 0L, date = if (on) a.aheadDate() else null))
                     }
                 }
                 item { Spacer(Modifier.bottomClearance(0.dp)) }
@@ -137,7 +138,7 @@ private fun AlarmCard(a: Alarm, firstDay: java.time.DayOfWeek, now: Long, onClic
                     if (a.sunriseMinutes > 0) stringResource(R.string.sunrise_short) else null,
                     if (a.challenge > 0) stringResource(R.string.challenge_short) else null,
                 ).joinToString(" · ")
-                if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             }
             CtrlSwitch(on, onCheckedChange = onToggle)
         }

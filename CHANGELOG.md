@@ -4,6 +4,17 @@ What changed in each ClockCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.13.7 (2027-01-01)
+
+Checked before this release was published, with made-up alarms, with builds shrunk like the released one, and without a crash. **On a Samsung Galaxy S9:** updated from 0.13.6 with the app lock on, where a wrong PIN was refused and the right one opened the app; a new PIN, and the lock turned off and on again, with restarts; an alarm with a time typed on its side, its own name of 60 characters, no sound and no vibration, which rang on that minute with its page over the whole screen and was still the same after "Snooze" and a restart; a timer and the stopwatch started, paused and reset; a city found and added; and every setting that stays inside the app changed, and kept after a restart. **On an Android emulator:** the list for the snooze length, in six text sizes on its side and in three upright: opened, an entry tapped, scrolled to its last line and closed with Back. Not tried: sound, vibration and a real fingerprint. The repair for a date that has passed was tested by the app's own unit tests only.
+
+### Fixed
+- **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. ClockCtrl has the same kind of panel; a narrow strip above it stays free now.
+- An alarm for one date that is switched on or changed after that date rings at its next time. Before, it could be on without ever ringing.
+- More of an alarm's name is shown, and with large text more of a city's name.
+- With the phone on its side, the last cities found can be scrolled above the keyboard.
+- With large text or the phone on its side, the question about settings that can't be read scrolls to its end, like the other questions.
+
 ## v0.13.6 (2026-12-31)
 
 Checked before this release was published, with builds shrunk like the released one that could reach nothing but made-up data, and without a crash. **On a Samsung Galaxy S9:** updated from 0.13.5 with the app lock on, where a wrong PIN was refused, the right one opened the app and a planned alarm stayed planned; and the app lock turned off and on again, with a restart after each; and an alarm whose time was typed with the phone on its side rang on that minute, with its page over the whole screen, and stopped with "Dismiss". **On an Android emulator:** "Forgot PIN?" in German, English, Dutch and French with the largest text, upright and on its side, to its last word; a question with a field and the keyboard open: the typed text stayed in sight with normal and with the largest text, upright and on its side, also when the phone was turned, and "Save" saved it; the time of an alarm typed on its side, also with the largest German text; the label of an alarm typed with the keyboard open, upright and on its side; a new alarm made, with its label, days, sunrise and the sum to solve still there after a new start, and deleted again; all settings changed and still there after a new start; the files with settings and with alarms saved and read into a new installation, added to its alarms and in place of them. **Not tried:** a real finger, and a loud alarm with this version: the test phone was silent.

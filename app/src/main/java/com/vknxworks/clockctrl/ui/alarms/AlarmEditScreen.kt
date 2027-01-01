@@ -111,7 +111,7 @@ fun AlarmEditScreen(id: Int) {
             hour = time.hour, minute = time.minute, days = days, enabled = true, label = label.trim(),
             ringtone = ringtone, vibrate = vibrate, sunriseMinutes = sunrise, challenge = challenge,
             skipUntil = if (changed) 0L else start.skipUntil,
-            date = if (changed) null else start.date,
+            date = if (changed) null else start.aheadDate(),
         )
     }
 

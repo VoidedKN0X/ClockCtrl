@@ -1,5 +1,7 @@
 package com.vknxworks.clockctrl.ui.world
 
+import com.vknxworks.clockctrl.ui.components.textLines
+import androidx.compose.foundation.layout.imePadding
 import com.vknxworks.clockctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.clockctrl.ui.nav.ClockRoute
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -152,7 +154,7 @@ private fun CityRow(id: String, now: Long, onRemove: () -> Unit) {
     CtrlCard(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 5.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(cityName(id), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(cityName(id), style = MaterialTheme.typography.titleMedium, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                 Text("$day · $diff", style = CtrlType.Data, color = CtrlColors.Muted)
             }
             val (t, ap) = clockParts(context, there.hour, there.minute)
@@ -183,7 +185,7 @@ fun CityPickerScreen() {
         val q = query.trim().lowercase()
         if (q.isEmpty()) all else all.filter { (id, label) -> cityName(id).lowercase().contains(q) || label.lowercase().contains(q) || id.lowercase().contains(q) }
     }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().imePadding()) {
         ScreenTopBar(stringResource(R.string.add_city))
         CtrlTextField(
             value = query,
@@ -209,7 +211,7 @@ fun CityPickerScreen() {
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(cityName(id), style = MaterialTheme.typography.bodyLarge, color = if (added) CtrlColors.Muted else CtrlColors.Text)
-                        Text("$label · ${id.substringBefore('/')}", style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("$label · ${id.substringBefore('/')}", style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                     }
                     if (added) Text(stringResource(R.string.added), style = CtrlType.Data, color = CtrlColors.AccentText)
                 }

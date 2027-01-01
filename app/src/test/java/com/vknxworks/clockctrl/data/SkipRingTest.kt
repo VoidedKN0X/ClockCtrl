@@ -50,4 +50,12 @@ class SkipRingTest {
     fun `from the app itself the next ring is meant, whichever that is`() {
         assertEquals(ring.plusDays(2), daily.skipped(now = ring)!!.next(ring))
     }
+
+    @Test
+    fun `switched on again, an alarm on a date that has passed rings the next time its hour comes`() {
+        val once = Alarm(id = 3, hour = 7, minute = 0, enabled = false, date = "2026-12-24")
+        assertEquals("2026-12-24", once.aheadDate(evening))
+        assertNull(once.aheadDate(ring))
+        assertEquals(ring.plusDays(1), once.copy(enabled = true, date = once.aheadDate(ring)).next(ring))
+    }
 }

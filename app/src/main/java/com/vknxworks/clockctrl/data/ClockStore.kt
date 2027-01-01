@@ -56,6 +56,9 @@ data class Alarm(
         return null
     }
 
+    /** Its [date] while that is still to come. Switched on with a date that has passed, it would be on and never ring. */
+    fun aheadDate(now: ZonedDateTime = ZonedDateTime.now()): String? = date?.takeIf { next(now) != null }
+
     /**
      * This alarm with its next ring skipped (a one-time alarm switches off). With [only] (epoch ms), just when that
      * ring is still the next one: null when it has rung, was skipped already, or the alarm was changed or switched off.
